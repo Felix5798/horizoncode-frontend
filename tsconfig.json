@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "outDir": "api",             // 编译后的输出目录
+    "target": "es6",                // 目标 JavaScript 版本，可以是 es5, es6, esnext 等
+    "module": "commonjs",           // 模块系统，可以是 commonjs, esnext 等
+    "strict": true,                 // 启用所有严格类型检查选项
+    "esModuleInterop": true,        // 允许与 CommonJS 模块进行互操作
+    "sourceMap": true               // 生成 .map 文件用于调试
+  },
+  "include": ["generated/**/*"],          // 包含所有 TypeScript 文件
+  "exclude": ["node_modules"]
+}
