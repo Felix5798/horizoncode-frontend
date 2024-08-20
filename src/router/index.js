@@ -1,22 +1,20 @@
 import { createRouter, createWebHistory } from "vue-router";
 import { mainRoutes } from "@/router/mainRoutes";
-import {adminRoutes} from "@/router/adminRoutes";
-import {useStore} from "vuex";
-
+import { adminRoutes } from "@/router/adminRoutes";
+import { useStore } from "vuex";
+import { problemRoutes } from "@/router/problemRoutes";
 
 const router = createRouter({
   history: createWebHistory(process.env.BASE_URL),
-  routes: [...mainRoutes,...adminRoutes]
+  routes: [...mainRoutes, ...adminRoutes, ...problemRoutes],
 });
 
-
-
 router.beforeEach((to, from, next) => {
-  const store=useStore();
-  if (to.matched.some(record => record.meta.requireLogin)) {
+  const store = useStore();
+  if (to.matched.some((record) => record.meta.requireLogin)) {
     console.log("正在跳转到需要跳转的网页");
     // 需要登录才能访问
-    if (store.state.user.userInfo==null) {
+    if (store.state.user.userInfo == null) {
       next(false); // 阻止导航，保持在当前页面
     } else {
       next(); // 已登录，允许进入

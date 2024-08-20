@@ -1,12 +1,12 @@
 <script setup>
-import {defineComponent, ref} from 'vue';
-import {Message} from '@arco-design/web-vue';
+import { defineComponent, ref } from "vue";
+import { Message } from "@arco-design/web-vue";
 import {
   IconCaretRight,
   IconCaretLeft,
   IconHome,
   IconCalendar,
-} from '@arco-design/web-vue/es/icon';
+} from "@arco-design/web-vue/es/icon";
 import SideNavigationBar from "@/components/SideNavigationBar.vue";
 </script>
 
@@ -14,10 +14,9 @@ import SideNavigationBar from "@/components/SideNavigationBar.vue";
   <div class="main">
     <div>
       <a-layout class="layout-demo">
-        <SideNavigationBar>
-        </SideNavigationBar>
+        <SideNavigationBar> </SideNavigationBar>
         <a-layout-content class="content">
-          <router-view/>
+          <router-view />
         </a-layout-content>
       </a-layout>
     </div>
@@ -25,8 +24,6 @@ import SideNavigationBar from "@/components/SideNavigationBar.vue";
 </template>
 
 <style scoped>
-
-
 .content {
   margin-left: 30px;
   width: 1100px;
@@ -37,5 +34,14 @@ import SideNavigationBar from "@/components/SideNavigationBar.vue";
   height: 100%;
   display: flex;
   justify-content: center;
+}
+
+@media screen and (max-width: 1450px) {
+  .main {
+    margin-left: 15px;
+    display: flex !important;
+    justify-content: flex-start !important;
+    align-items: flex-start !important;
+  }
 }
 </style>

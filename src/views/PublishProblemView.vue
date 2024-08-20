@@ -5,6 +5,7 @@
       @mouseover="returnButtonIsHovered = true"
       @mouseleave="returnButtonIsHovered = false"
       v-if="ifShowReturnButton"
+      @click="problemManage"
     >
       <left
         theme="outline"
@@ -35,14 +36,24 @@
       </a-form-item>
       <a-form-item
         label="标签"
-        extra="至少一个标签，如:动态规划、二分、贪心，按enter结束一个标签的输入"
+        extra="至少一个标签，可以选择已有的标签，也可以创建标签"
         required
       >
-        <a-input-tag
-          v-model="form.tags"
-          placeholder="请输入标签"
+        <a-select
           style="text-align: left"
-        />
+          placeholder="请选择或创建标签"
+          multiple
+          allow-search
+          allow-create
+          v-model="form.tags"
+        >
+          <a-option
+            v-for="tag in allTagList"
+            style="width: 100%; background-color: #ffffff"
+          >
+            {{ tag }}
+          </a-option>
+        </a-select>
       </a-form-item>
       <a-form-item
         label="题目难度"
@@ -76,12 +87,7 @@
         feedback
         required
       >
-        <a-input-number
-          v-model="form.timeLimit"
-          placeholder="请输入时间限制"
-          :min="500"
-          :max="3000"
-        />
+        <a-input-number v-model="form.timeLimit" placeholder="请输入时间限制" />
       </a-form-item>
       <a-form-item
         label="内存限制(MB)"
@@ -92,8 +98,6 @@
         <a-input-number
           v-model="form.memoryLimit"
           placeholder="请输入内存限制"
-          :min="64"
-          :max="512"
         />
       </a-form-item>
     </a-form>
@@ -174,11 +178,13 @@
 import { computed, ref } from "vue";
 import { Message } from "@arco-design/web-vue";
 import StringUtil from "@/util/StringUtil";
-import { postProblem } from "@/api/ProblemApi";
+import { getProblemManageVo, postProblem } from "@/api/ProblemManageApi";
+
 import router from "@/router";
 import { Left } from "@icon-park/vue-next";
 import { routes } from "vue-router/auto-routes";
 import { useRoute } from "vue-router";
+import { getAllTags } from "@/api/ProblemApi";
 
 const route = useRoute();
 
@@ -191,6 +197,14 @@ const ifShowReturnButton = computed(() => {
   }
   return false;
 });
+
+getAllTags()
+  .then((res) => {
+    allTagList.value = res.data.data;
+  })
+  .catch((error) => {
+    console.log(error);
+  });
 
 var form = ref({
   name: "A+B problem",
@@ -211,6 +225,18 @@ var form = ref({
     },
   ],
 });
+
+if (route.params.id != null) {
+  console.log(route);
+  getProblemManageVo(route.params.id)
+    .then((res) => {
+      form.value = res.data.data;
+    })
+    .catch((err) => {
+      Message.error("服务器繁忙,不能编辑题目");
+      console.log(err);
+    });
+}
 
 const deleteCase = (index) => {
   form.value.judgeCase.splice(index, 1);
@@ -247,14 +273,24 @@ const submitProblem = () => {
   postProblem(form.value)
     .then((res) => {
       console.log(res.data);
+      if (res.data.code !== 200) {
+        Message.error(res.data.errorMessage);
+        return;
+      }
       Message.success("发布成功");
+      router.push("/admin/manage/problem");
     })
     .catch((error) => {
       console.log(error);
       Message.error("操作失败,服务器繁忙");
     });
+};
+
+const problemManage = () => {
   router.push("/admin/manage/problem");
 };
+
+const allTagList = ref(["模拟", "字符串", "动态规划", "图论"]);
 </script>
 
 <style>
@@ -267,6 +303,7 @@ const submitProblem = () => {
   padding-bottom: 10px;
   margin-top: 20px;
   border-radius: 20px;
+  border: 2px solid #e1e1e1; /* 2px 灰色边框 */
 }
 
 .container .markdown-editor {
@@ -319,5 +356,23 @@ const submitProblem = () => {
   margin-left: 20px;
   margin-top: 10px;
   margin-bottom: 10px;
+  width: 70px;
+}
+
+.v-md-editor .v-md-preview {
+  text-align: left !important; /* 使预览部分的内容左对齐 */
+}
+
+.v-md-editor__right-area {
+  text-align: left !important;
+}
+
+.v-md-editor h2 {
+  border-bottom: none !important; /* 强制去掉下划线 */
+  text-decoration: none !important; /* 强制去掉文字装饰 */
+}
+
+.arco-checkbox arco-select-option-checkbox {
+  width: 100%;
 }
 </style>

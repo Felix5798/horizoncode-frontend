@@ -31,11 +31,19 @@ const updateSelectedKeys = () => {
   selectedKeys.value = ref([route.path]);
 };
 
+const submitRecord = () => {
+  router.push("/admin/problem/record");
+};
+
+const analyseProblem = () => {
+  router.push("/admin/problem/analyse");
+};
+
 console.log();
 </script>
 
 <template>
-  <a-layout-sider hide-trigger collapsible class="sider">
+  <a-layout-sider hide-trigger class="sider">
     <div class="logo" />
     <a-menu
       :defaultOpenKeys="['1', '2', '3', '4']"
@@ -65,8 +73,12 @@ console.log();
         <template #title>
           <span><IconCalendar />做题分析</span>
         </template>
-        <a-menu-item key="3_1">我的提交</a-menu-item>
-        <a-menu-item key="3_2">数据分析</a-menu-item>
+        <a-menu-item key="/admin/problem/record" @click="submitRecord"
+          >我的提交</a-menu-item
+        >
+        <a-menu-item key="/admin/problem/analyse" @click="analyseProblem"
+          >数据分析</a-menu-item
+        >
       </a-sub-menu>
       <a-sub-menu key="4">
         <template #title>

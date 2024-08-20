@@ -1,9 +1,14 @@
 <script setup>
-import { deleteProblemApi, getProblemManageList } from "@/api/ProblemApi";
+import {
+  deleteProblemApi,
+  getProblemManageList,
+  getProblemManageVo,
+} from "@/api/ProblemManageApi";
 
 const show = ref(true);
 import { reactive, ref } from "vue";
 import { Message } from "@arco-design/web-vue";
+import router from "@/router";
 
 const columns = reactive([
   {
@@ -14,6 +19,7 @@ const columns = reactive([
   {
     title: "题目名称",
     dataIndex: "name",
+    slotName: "nameSlot",
     width: 260,
   },
   {
@@ -94,17 +100,9 @@ const view = (record) => {
 };
 const editProblem = (id) => {
   console.log("编辑问题:" + id);
+  router.push(`/admin/manage/problem/${id}`);
 };
-const deleteProblem = (id) => {
-  console.log("删除问题:" + id);
-  deleteProblemApi(id)
-    .then((res) => {
-      console.log(res);
-    })
-    .catch((err) => {
-      console.log(err);
-    });
-};
+
 const getDifficultyTextColor = (text) => {
   switch (text) {
     case "简单":
@@ -132,8 +130,8 @@ const getStatusTextColor = (text) => {
 
 const page = ref({
   pageSize: 10,
-  total: 15,
-  currentPage: "",
+  total: 1,
+  currentPage: 1,
 });
 
 const getProblemList = () => {
@@ -149,6 +147,11 @@ const getProblemList = () => {
     .then((res) => {
       console.log(res.data.data);
       data.value = res.data.data;
+      page.value.total = res.data.total;
+      page.value.pageSize = res.data.pageSize;
+      page.value.currentPage = res.data.currentPage;
+      console.log("page:");
+      console.log(page.value);
     })
     .catch((error) => {
       Message.error("服务器繁忙");
@@ -156,6 +159,25 @@ const getProblemList = () => {
 };
 
 getProblemList();
+
+const deleteProblem = (id) => {
+  console.log("删除问题:" + id);
+  deleteProblemApi(id)
+    .then((res) => {
+      console.log(res);
+      getProblemList();
+    })
+    .catch((err) => {
+      console.log(err);
+    });
+};
+
+const solveProblem = (problemId) => {
+  window.open(`/problem/solve/${problemId}`, "_blank");
+  //router.push(`/problem/solve/${problemId}`);
+};
+
+const hoverProblemId = ref(0);
 </script>
 
 <template>
@@ -166,6 +188,22 @@ getProblemList();
     :pagination="false"
     class="manage-problem"
   >
+    <template #nameSlot="{ record }">
+      <div
+        :style="{
+          color:
+            hoverProblemId === record.id
+              ? '#327ef3!important'
+              : 'black!important',
+          cursor: 'pointer',
+        }"
+        @mouseover="hoverProblemId = record.id"
+        @mouseleave="hoverProblemId = 0"
+        @click="solveProblem(record.id)"
+      >
+        {{ record.name }}
+      </div>
+    </template>
     <template #tagSlot="{ record }">
       <a-tag
         style="margin-right: 5px; margin-bottom: 5px"
@@ -192,7 +230,7 @@ getProblemList();
         >编辑
       </a-button>
       <a-popconfirm
-        content="Are you sure you want to delete?"
+        content="你真的要删除这道题目嘛，删除后不能恢复"
         type="warning"
         @ok="deleteProblem(record.id)"
       >
@@ -205,9 +243,9 @@ getProblemList();
   <div class="pagination-container">
     <a-pagination
       :page-size="10"
-      :total="page.total"
       @change="getProblemList"
       v-model:current="page.currentPage"
+      v-model:total="page.total"
     />
   </div>
 </template>

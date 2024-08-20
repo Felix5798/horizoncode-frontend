@@ -1,16 +1,16 @@
 <template>
-
   <div id="globalHeader" class="menu">
     <div class="global-header-container">
       <div class="router">
-        <a-menu mode="horizontal"
-                :selected-keys="selectedKeys" @menu-item-click="doMenuClick"
+        <div class="title-bar">
+          <img class="logo" src="../assets/leetcodelogo.jpg" />
+        </div>
+        <a-menu
+          mode="horizontal"
+          :selected-keys="selectedKeys"
+          @menu-item-click="doMenuClick"
+          :show-collapse-button="true"
         >
-          <a-menu-item key="0" :style="{padding: 0,marginRight: '20px'}" disabled>
-            <div class="title-bar">
-              <img class="logo" src="../assets/leetcodelogo.jpg">
-            </div>
-          </a-menu-item>
           <a-menu-item v-for="item in visibleRoutes" :key="item.path">
             {{ item.name }}
           </a-menu-item>
@@ -18,25 +18,41 @@
       </div>
       <div class="search">
         <a-space direction="vertical" size="large">
-          <a-input-search :style="{width:'200px'}" placeholder="Please enter something"/>
+          <a-input-search
+            :style="{ width: '200px' }"
+            placeholder="Please enter something"
+          />
         </a-space>
       </div>
       <div class="avatar" v-if="ifLogin">
         <a-space size="large">
-
-          <a-dropdown @select="handleSelect" :popup-max-height="false" :trigger="'hover'">
-
+          <a-dropdown
+            @select="handleSelect"
+            :popup-max-height="false"
+            :trigger="'hover'"
+          >
             <a-avatar :style="{ backgroundColor: '#3370ff' }">
-              <IconUser/>
+              <IconUser />
             </a-avatar>
 
             <template #content>
               <div class="user-card">
                 <div class="avatar-nickname">
-                  <a-avatar :style="{ backgroundColor: '#3370ff' }" class="user-card-avatar">
-                    <IconUser/>
+                  <a-avatar
+                    :style="{ backgroundColor: '#3370ff' }"
+                    class="user-card-avatar"
+                  >
+                    <IconUser />
                   </a-avatar>
-                  <div style="{font-size: 30px;margin-left: 2px;color: #616161;}">
+                  <div
+                    style="
+                       {
+                        font-size: 30px;
+                        margin-left: 2px;
+                        color: #616161;
+                      }
+                    "
+                  >
                     {{ store.state.user.userInfo.username }}
                   </div>
                 </div>
@@ -45,26 +61,43 @@
                     <div class="box left-box">
                       <div class="box-container">
                         <div class="box-icon">
-                          <notes theme="multi-color" size="32" :fill="['#9b9b9b' ,'#9b9b9b' ,'#f5a623' ,'#f8e71c']"/>
+                          <notes
+                            theme="multi-color"
+                            size="32"
+                            :fill="['#9b9b9b', '#9b9b9b', '#f5a623', '#f8e71c']"
+                          />
                         </div>
-                        <div style="font-size: 12px;color: #616161;">我的文章</div>
+                        <div style="font-size: 12px; color: #616161">
+                          我的文章
+                        </div>
                       </div>
                     </div>
                     <div class="box center-box">
                       <div class="box-container">
                         <div class="box-icon">
-                          <folder-focus theme="multi-color" size="32"
-                                        :fill="['#9b9b9b' ,'#9b9b9b' ,'#f8e71c' ,'#f8e71c']"/>
+                          <folder-focus
+                            theme="multi-color"
+                            size="32"
+                            :fill="['#9b9b9b', '#9b9b9b', '#f8e71c', '#f8e71c']"
+                          />
                         </div>
-                        <div style="font-size: 12px;color: #616161;">收藏夹</div>
+                        <div style="font-size: 12px; color: #616161">
+                          收藏夹
+                        </div>
                       </div>
                     </div>
                     <div class="box right-box">
                       <div class="box-container">
                         <div class="box-icon">
-                          <notes theme="multi-color" size="32" :fill="['#9b9b9b' ,'#9b9b9b' ,'#50e3c2' ,'#f8e71c']"/>
+                          <notes
+                            theme="multi-color"
+                            size="32"
+                            :fill="['#9b9b9b', '#9b9b9b', '#50e3c2', '#f8e71c']"
+                          />
                         </div>
-                        <div style="font-size: 12px;color: #616161;">我的动态</div>
+                        <div style="font-size: 12px; color: #616161">
+                          我的动态
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -74,45 +107,90 @@
                     <div class="box left-box">
                       <div class="box-container">
                         <div class="box-icon">
-                          <tips theme="multi-color" size="24" :fill="['#9b9b9b' ,'#9b9b9b' ,'#f8e71c' ,'#f8e71c']"/>
+                          <tips
+                            theme="multi-color"
+                            size="24"
+                            :fill="['#9b9b9b', '#9b9b9b', '#f8e71c', '#f8e71c']"
+                          />
                         </div>
-                        <div style="font-size: 12px;color: #616161;">我的题解</div>
+                        <div style="font-size: 12px; color: #616161">
+                          我的题解
+                        </div>
                       </div>
                     </div>
                     <div class="box center-box">
                       <div class="box-container">
                         <div class="box-icon">
-                          <chart-pie theme="multi-color" size="24"
-                                     :fill="['#9b9b9b' ,'#b8e986' ,'#f8e71c' ,'#f8e71c']"/>
+                          <chart-pie
+                            theme="multi-color"
+                            size="24"
+                            :fill="['#9b9b9b', '#b8e986', '#f8e71c', '#f8e71c']"
+                          />
                         </div>
-                        <div style="font-size: 12px;color: #616161;">做题分析</div>
+                        <div style="font-size: 12px; color: #616161">
+                          做题分析
+                        </div>
                       </div>
                     </div>
                     <div class="box right-box">
                       <div class="box-container">
                         <div class="box-icon">
-                          <file-code theme="multi-color" size="24"
-                                     :fill="['#9b9b9b' ,'#9b9b9b' ,'#f8e71c' ,'#f8e71c']"/>
+                          <file-code
+                            theme="multi-color"
+                            size="24"
+                            :fill="['#9b9b9b', '#9b9b9b', '#f8e71c', '#f8e71c']"
+                          />
                         </div>
-                        <div style="font-size: 12px;color: #616161;">我的提交</div>
+                        <div style="font-size: 12px; color: #616161">
+                          我的提交
+                        </div>
                       </div>
                     </div>
                   </div>
                 </div>
                 <div class="user-menu">
                   <div class="user-menu-item">
-                    <icon-user :size="20"/>
-                    <div style="{font-size: 18px;margin-left: 15px;color: #616161;}">个人中心</div>
+                    <icon-user :size="20" />
+                    <div
+                      style="
+                         {
+                          font-size: 18px;
+                          margin-left: 15px;
+                          color: #616161;
+                        }
+                      "
+                    >
+                      个人中心
+                    </div>
                   </div>
                   <div class="user-menu-item">
-                    <icon-settings :size="20"/>
-                    <div style="{font-size: 18px;margin-left: 15px;color: #616161;}">账号设置</div>
+                    <icon-settings :size="20" />
+                    <div
+                      style="
+                         {
+                          font-size: 18px;
+                          margin-left: 15px;
+                          color: #616161;
+                        }
+                      "
+                    >
+                      账号设置
+                    </div>
                   </div>
                   <div class="user-menu-item" @click="logout">
-                    <icon-export :size="20"/>
-                    <div style="{font-size: 18px;margin-left: 15px;color: #616161;}">退出登录</div>
+                    <icon-export :size="20" />
+                    <div
+                      style="
+                         {
+                          font-size: 18px;
+                          margin-left: 15px;
+                          color: #616161;
+                        }
+                      "
+                    >
+                      退出登录
+                    </div>
                   </div>
-
                 </div>
               </div>
               <!--              <a-doption>个人主页</a-doption>-->
@@ -126,9 +204,13 @@
         <div>
           <a-space :size="60">
             <a-dropdown @select="handleSelect" :trigger="'hover'">
-              <a-badge :count="5" :dot-style="{fontSize:'10px'}">
+              <a-badge :count="5" :dot-style="{ fontSize: '10px' }">
                 <IconNotification
-                    :style="{ color: '#303030', fontSize: '24px', verticalAlign: '-3px' }"
+                  :style="{
+                    color: '#303030',
+                    fontSize: '24px',
+                    verticalAlign: '-3px',
+                  }"
                 />
               </a-badge>
               <template #content>
@@ -139,23 +221,22 @@
                 <a-doption>我的私信</a-doption>
               </template>
             </a-dropdown>
-
           </a-space>
         </div>
         <div class="icontext">消息</div>
       </div>
       <div class="usercenter" v-if="ifLogin">
         <a-space size="large">
-
-          <icon-bulb :style="{width:'24px',height:'24px'}"/>
+          <icon-bulb :style="{ width: '24px', height: '24px' }" />
         </a-space>
         <div class="icontext">创作中心</div>
       </div>
       <div class="submit" v-if="ifLogin">
         <a-space>
           <a-dropdown @select="publishHandleSelect" :trigger="'hover'">
-            <a-button type="primary" shape="round">发布
-              <icon-down/>
+            <a-button type="primary" shape="round"
+              >发布
+              <icon-down />
             </a-button>
             <template #content>
               <a-doption>写文章</a-doption>
@@ -165,117 +246,168 @@
         </a-space>
       </div>
       <div class="login-button">
-        <a-button type="primary" shape="round" v-if="!ifLogin" @click="login">登录/注册
+        <a-button type="primary" shape="round" v-if="!ifLogin" @click="login"
+          >登录/注册
         </a-button>
       </div>
     </div>
   </div>
-  <a-modal :visible="modalVisible" @ok="handleOk" @cancel="handleCancel" :footer="false" unmountOnClose
-           width="auto" :escToClose="true" :closable="true">
-    <template #title>
-
-    </template>
+  <a-modal
+    :visible="modalVisible"
+    @ok="handleOk"
+    @cancel="handleCancel"
+    :footer="false"
+    unmountOnClose
+    width="auto"
+    :escToClose="true"
+    :closable="true"
+  >
+    <template #title></template>
     <div class="login-body">
-      <a-menu mode="horizontal" :default-selected-keys="['1']" style="font-size: 14px;width: 470px"
-              :collapsed-width="false">
+      <a-menu
+        mode="horizontal"
+        :default-selected-keys="['1']"
+        style="font-size: 14px; width: 470px"
+        :collapsed-width="false"
+      >
         <a-menu-item key="1" @click="loginSelect">账号登录</a-menu-item>
         <a-menu-item key="2" @click="registerSelect">账号注册</a-menu-item>
         <a-menu-item key="3">手机登录/注册</a-menu-item>
       </a-menu>
       <a-form ref="formRef" @submit="handleSubmit" v-if="ifLoginForm">
-        <a-form-item label="账号:" style="margin-top: 20px" validate-trigger="input" required>
+        <a-form-item
+          label="账号:"
+          style="margin-top: 20px"
+          validate-trigger="input"
+          required
+        >
           <a-input
-              v-model="loginForm.username"
-              placeholder="请输入账号"
-              style="width:320px"
-              :error="false"
-              allow-clear
+            v-model="loginForm.username"
+            placeholder="请输入账号"
+            style="width: 320px"
+            :error="false"
+            allow-clear
           />
         </a-form-item>
-        <a-form-item label="密码:" style="margin-top: 16px" validate-trigger="input" required>
-          <a-input-password style="width:320px" v-model="loginForm.password" placeholder="请输入密码" :error="false"/>
+        <a-form-item
+          label="密码:"
+          style="margin-top: 16px"
+          validate-trigger="input"
+          required
+        >
+          <a-input-password
+            style="width: 320px"
+            v-model="loginForm.password"
+            placeholder="请输入密码"
+            :error="false"
+          />
         </a-form-item>
-        <div style="margin-top: 2px;margin-left:36px;font-size: 14px;color: red;">{{ errorInformation }}</div>
+        <div
+          style="
+            margin-top: 2px;
+            margin-left: 36px;
+            font-size: 14px;
+            color: red;
+          "
+        >
+          {{ errorInformation }}
+        </div>
       </a-form>
-      <a-form ref="formRef" :rules="rules" :model="form" @submit="handleSubmit" v-if="!ifLoginForm">
+      <a-form
+        ref="formRef"
+        :rules="rules"
+        :model="form"
+        @submit="handleSubmit"
+        v-if="!ifLoginForm"
+      >
         <a-form @submit="handleSubmit">
           <a-form-item label="账号:" style="margin-top: 20px" required>
             <a-input
-                v-model="registerForm.username"
-                placeholder="请输入账号"
-                style="width:320px"
-                :error="false"
+              v-model="registerForm.username"
+              placeholder="请输入账号"
+              style="width: 320px"
+              :error="false"
             />
           </a-form-item>
           <a-form-item label="密码:" style="margin-top: 16px" required>
-            <a-input-password style="width:320px" v-model="registerForm.password" placeholder="请输入密码"
-                              :error="false"/>
+            <a-input-password
+              style="width: 320px"
+              v-model="registerForm.password"
+              placeholder="请输入密码"
+              :error="false"
+            />
           </a-form-item>
           <a-form-item label="确认密码:" style="margin-top: 16px" required>
-            <a-input-password style="width:320px" v-model="registerForm.password2" :error="false"
-                              placeholder="请再次输入密码"/>
+            <a-input-password
+              style="width: 320px"
+              v-model="registerForm.password2"
+              :error="false"
+              placeholder="请再次输入密码"
+            />
           </a-form-item>
         </a-form>
       </a-form>
-      <a-button type="primary" size="large" shape="round" style="margin-top: 20px"
-                @click="handleSubmit(loginOrRegister)">
+      <a-button
+        type="primary"
+        size="large"
+        shape="round"
+        style="margin-top: 20px"
+        @click="handleSubmit(loginOrRegister)"
+      >
         {{ loginOrRegister }}
       </a-button>
     </div>
-
   </a-modal>
-
 </template>
 <script setup>
-import {mainRoutes} from "@/router/mainRoutes.js";
-import {IconUser} from "@arco-design/web-vue/es/icon";
-import {IconNotification} from "@arco-design/web-vue/es/icon";
-import {computed, onMounted, ref} from "vue";
-import {useRouter} from "vue-router";
-import {useStore} from "vuex";
+import { mainRoutes } from "@/router/mainRoutes.js";
+import { IconUser } from "@arco-design/web-vue/es/icon";
+import { IconNotification } from "@arco-design/web-vue/es/icon";
+import { computed, onMounted, ref } from "vue";
+import { useRouter } from "vue-router";
+import { useStore } from "vuex";
 import checkAccess from "@/access/checkAccess.js";
 import accessEnum from "@/access/accessEnum.js";
 import checkLogin from "@/access/checkLogin.js";
-import {FolderFocus} from "@icon-park/vue-next";
-import {Notes} from "@icon-park/vue-next";
-import {FileCode} from "@icon-park/vue-next";
-import {Tips} from "@icon-park/vue-next";
-import {ChartPie} from "@icon-park/vue-next";
+import { FolderFocus } from "@icon-park/vue-next";
+import { Notes } from "@icon-park/vue-next";
+import { FileCode } from "@icon-park/vue-next";
+import { Tips } from "@icon-park/vue-next";
+import { ChartPie } from "@icon-park/vue-next";
 //import { UserLoginService } from "../../generated";
-import {Message} from '@arco-design/web-vue';
-import {removeToken, setToken} from "@/request/token";
-import {getUserInfo} from "@/api/UserInfoApi";
-import {postUserLogin} from "@/api/UserLoginApi";
-
+import { Message } from "@arco-design/web-vue";
+import { removeToken, setToken } from "@/request/token";
+import { getUserInfo } from "@/api/UserInfoApi";
+import { postUserLogin } from "@/api/UserLoginApi";
 
 const selectedKeys = ref(["/"]);
 const router = useRouter();
 const store = useStore();
 getUserInfo()
-    .then(res => {
-      if(res.data.code===200) {
-        console.log(res.data.data);
-        showUserInfo(res.data.data);
-      }else{
-        console.log("登录失败");
-      }
-    }).catch(error=>{
-      console.log(error);
-   });
+  .then((res) => {
+    if (res.data.code === 200) {
+      console.log(res.data.data);
+      showUserInfo(res.data.data);
+    } else {
+      console.log("登录失败");
+    }
+  })
+  .catch((error) => {
+    console.log(error);
+  });
 
 /**
  * 登陆注册对话框是否可见
  */
-const modalVisible = ref(false);//登录注册对话框
+const modalVisible = ref(false); //登录注册对话框
 
 /**
  * 登录信息提交表单
  */
 const loginForm = ref({
   username: "",
-  password: ""
+  password: "",
 });
-
 
 /**
  * 注册信息提交表单
@@ -283,7 +415,7 @@ const loginForm = ref({
 const registerForm = ref({
   username: "",
   password: "",
-  password2: ""
+  password2: "",
 });
 
 /**
@@ -298,7 +430,7 @@ const ifLoginForm = ref(true);
 const doMenuClick = (key) => {
   selectedKeys.value = [key];
   router.push({
-    path: key
+    path: key,
   });
 };
 
@@ -323,7 +455,7 @@ router.afterEach((to, from, failure) => {
   selectedKeys.value = [to.path];
 });
 const handleSelect = (v) => {
-  console.log(v+"s");
+  console.log(v + "s");
 };
 
 console.log(store.state.user);
@@ -331,18 +463,16 @@ console.log(store.state.user);
 /**
  * 根据userRole决定哪些路由选项可见
  */
-const visibleRoutes=mainRoutes;
-
+const visibleRoutes = mainRoutes;
 
 /**
  * 退出登录
  */
 const logout = () => {
-  const userInfo={username:"未登录",userRole: accessEnum.NOT_LOGIN};
+  const userInfo = { username: "未登录", userRole: accessEnum.NOT_LOGIN };
   store.commit("user/updateUserInfo", userInfo);
   removeToken();
 
-  router.push('/');
   // store.state.user.loginUser.userRole = accessEnum.NOT_LOGIN;
 };
 
@@ -361,11 +491,11 @@ const login = () => {
  * @type {ComputedRef<boolean>}
  */
 const ifLogin = computed(() => {
-  var userRole="";
-  if(store.state.user.userInfo.userRole!=null){
-    userRole=store.state.user.userInfo.userRole;
+  var userRole = "";
+  if (store.state.user.userInfo.userRole != null) {
+    userRole = store.state.user.userInfo.userRole;
   }
-  if(userRole===""){
+  if (userRole === "") {
     return false;
   }
   if (userRole === accessEnum.NOT_LOGIN) {
@@ -383,7 +513,7 @@ const handleCancel = () => {
   errorInformation.value = "";
   ifLoginForm.value = true;
   loginOrRegister.value = "登录";
-};//登录注册对话框×按钮
+}; //登录注册对话框×按钮
 
 /**
  * 选择登录(页面显示登录提交表单)
@@ -420,30 +550,28 @@ const handleSubmit = async (loginOrRegister) => {
     }
     setToken(res.data.data.token);
     showUserInfo(res.data.data);
-    Message.success('登录成功');
+    Message.success("登录成功");
     handleCancel();
     return;
-
   }
 };
 
-const showUserInfo=(userInfo)=>{
+const showUserInfo = (userInfo) => {
   store.commit("user/updateUserInfo", userInfo);
-}
+};
 
 /**
  * 下面有关的函数全部是跳转页面函数
  */
 
 const publishHandleSelect = (v) => {
-  console.log("跳转到"+v);
-  if(v==="发布题目") {
+  console.log("跳转到" + v);
+  if (v === "发布题目") {
     router.push({
-      path: "/admin/publish/problem"
+      path: "/admin/publish/problem",
     });
   }
 };
-
 </script>
 <style scoped>
 .logo {
@@ -455,13 +583,35 @@ const publishHandleSelect = (v) => {
   display: flex;
 }
 
+@media screen and (max-width: 1100px) {
+  .menu {
+    width: 100vw;
+    margin-left: 15px !important;
+    display: flex !important;
+    justify-content: flex-start !important;
+    align-items: flex-start !important;
+    align-items: flex-end !important;
+  }
+
+  .global-header-container {
+    margin-left: 0px;
+    display: flex !important;
+    justify-content: flex-start !important;
+    align-items: center;
+  }
+
+  .router {
+    width: 3000px;
+  }
+
+  .avatar {
+  }
+}
+
 .menu {
   width: 100%;
-
   display: flex;
-  align-items: center;
   background: white;
-  justify-content: center;
 }
 
 .global-header-container {
@@ -473,13 +623,14 @@ const publishHandleSelect = (v) => {
 }
 
 .menu .router {
-  width: 560px;
   padding-right: 0;
+  width: 600px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-
 .menu .search {
-
 }
 
 .menu .avatar {
@@ -524,7 +675,6 @@ const publishHandleSelect = (v) => {
   height: 80px;
   display: flex;
   align-items: center; /* 垂直居中 */
-
 }
 
 .user-card .user-card-avatar {
@@ -532,11 +682,9 @@ const publishHandleSelect = (v) => {
   width: 52px;
   margin-left: 10px;
   margin-right: 14px;
-
 }
 
 .function-container {
-
 }
 
 .function-container-row {
