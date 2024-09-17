@@ -19,6 +19,13 @@ import VMdPreview from "@kangc/v-md-editor/lib/preview";
 import "@kangc/v-md-editor/lib/style/preview.css";
 import vuepressTheme from "@kangc/v-md-editor/lib/theme/vuepress";
 import "@kangc/v-md-editor/lib/theme/style/vuepress.css";
+import "quill/dist/quill.core.css";
+import "quill/dist/quill.snow.css";
+import "quill/dist/quill.bubble.css";
+import VueQuillEditor from "vue-quill-editor/src";
+import ElementPlus from "element-plus";
+import InfiniteScroll from "vue-infinite-scroll";
+
 VMdEditor.use(vuepressTheme, {
   Prism,
 });
@@ -37,11 +44,6 @@ app.config.errorHandler = (err, vm, info) => {
   // 例如: sendErrorToServer(err, info);
 };
 
-//api代码生成
-//openapi --input http://localhost:8081/v2/api-docs?group=1.0 --output ./generated --client xhr
-//编译成js
-//tsc
-
 app
   .use(ArcoVue)
   .use(router)
@@ -50,5 +52,8 @@ app
   .use(Message)
   .use(VMdEditor)
   .use(VMdPreview)
+  .use(VueQuillEditor)
+  .use(ElementPlus)
+  .use(InfiniteScroll)
   .mount("#app");
 Message._context = App._context;

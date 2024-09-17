@@ -46,11 +46,9 @@
           allow-search
           allow-create
           v-model="form.tags"
+          :trigger-props="{ updateAtScroll: true }"
         >
-          <a-option
-            v-for="tag in allTagList"
-            style="width: 100%; background-color: #ffffff"
-          >
+          <a-option v-for="tag in allTagList">
             {{ tag }}
           </a-option>
         </a-select>
@@ -61,7 +59,11 @@
         feedback
         required
       >
-        <a-select v-model="form.difficulty" placeholder="简单">
+        <a-select
+          v-model="form.difficulty"
+          placeholder="简单"
+          :trigger-props="{ updateAtScroll: true }"
+        >
           <a-option value="简单">简单</a-option>
           <a-option value="中等">中等</a-option>
           <a-option value="困难">困难</a-option>
@@ -178,7 +180,11 @@
 import { computed, ref } from "vue";
 import { Message } from "@arco-design/web-vue";
 import StringUtil from "@/util/StringUtil";
-import { getProblemManageVo, postProblem } from "@/api/ProblemManageApi";
+import {
+  getProblemManageVo,
+  postProblem,
+  updateProblem,
+} from "@/api/ProblemManageApi";
 
 import router from "@/router";
 import { Left } from "@icon-park/vue-next";
@@ -198,15 +204,12 @@ const ifShowReturnButton = computed(() => {
   return false;
 });
 
-getAllTags()
-  .then((res) => {
-    allTagList.value = res.data.data;
-  })
-  .catch((error) => {
-    console.log(error);
-  });
+getAllTags().then((res) => {
+  allTagList.value = res.data.data;
+});
 
 var form = ref({
+  id: null,
   name: "A+B problem",
   tags: ["模拟"],
   introduction: "",
@@ -227,15 +230,9 @@ var form = ref({
 });
 
 if (route.params.id != null) {
-  console.log(route);
-  getProblemManageVo(route.params.id)
-    .then((res) => {
-      form.value = res.data.data;
-    })
-    .catch((err) => {
-      Message.error("服务器繁忙,不能编辑题目");
-      console.log(err);
-    });
+  getProblemManageVo(route.params.id).then((res) => {
+    form.value = res.data.data;
+  });
 }
 
 const deleteCase = (index) => {
@@ -257,7 +254,6 @@ const addLastCase = () => {
 };
 
 const showSubmitProblemModal = () => {
-  console.log("发布弹框显示");
   submitProblemModal.value = true;
 };
 
@@ -267,23 +263,27 @@ const hideSubmitProblemModal = () => {
 
 const submitProblem = () => {
   submitProblemModal.value = false;
-  if (StringUtil.isBlank(form.value.name)) {
-    Message.error("题目名称不能为空");
-  }
-  postProblem(form.value)
-    .then((res) => {
-      console.log(res.data);
+
+  if (route.params.id != null) {
+    form.value.id = route.params.id;
+    updateProblem(form.value).then((res) => {
+      if (res.data.code !== 200) {
+        Message.error(res.data.errorMessage);
+        return;
+      }
+      Message.success("修改成功");
+      router.push("/admin/manage/problem");
+    });
+  } else {
+    postProblem(form.value).then((res) => {
       if (res.data.code !== 200) {
         Message.error(res.data.errorMessage);
         return;
       }
       Message.success("发布成功");
       router.push("/admin/manage/problem");
-    })
-    .catch((error) => {
-      console.log(error);
-      Message.error("操作失败,服务器繁忙");
     });
+  }
 };
 
 const problemManage = () => {
@@ -370,6 +370,11 @@ const allTagList = ref(["模拟", "字符串", "动态规划", "图论"]);
 .v-md-editor h2 {
   border-bottom: none !important; /* 强制去掉下划线 */
   text-decoration: none !important; /* 强制去掉文字装饰 */
+}
+
+.lastAddCase {
+  display: flex;
+  justify-content: center;
 }
 
 .arco-checkbox arco-select-option-checkbox {

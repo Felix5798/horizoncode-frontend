@@ -56,51 +56,10 @@ const columns = reactive([
     width: 160,
   },
 ]);
-const data = ref([
-  {
-    id: "1",
-    name: "A+B problem",
-    tags: ["模拟"],
-    difficulty: "简单",
-    status: "审核通过",
-    submitTotal: "128",
-    acceptTotal: "114",
-  },
-  {
-    id: "2",
-    name: "编辑距离",
-    tags: ["动态规划"],
-    difficulty: "中等",
-    status: "审核通过",
-    submitTotal: "60",
-    acceptTotal: "24",
-  },
-  {
-    id: "3",
-    name: "张三的最短路问题",
-    tags: ["最短路", "堆"],
-    difficulty: "中等",
-    status: "审核不通过",
-    submitTotal: "0",
-    acceptTotal: "0",
-  },
-  {
-    id: "4",
-    name: "[NOIP2002 提高组] 字串变换",
-    tags: ["字符串", "搜索", "广度优先搜索,BFS", "剪枝", "折半搜索"],
-    difficulty: "困难",
-    status: "正在审核",
-    submitTotal: "0",
-    acceptTotal: "0",
-  },
-]);
-const view = (record) => {
-  console.log("record:");
-  console.log(record);
-};
+const data = ref([]);
+const view = (record) => {};
 const editProblem = (id) => {
-  console.log("编辑问题:" + id);
-  router.push(`/admin/manage/problem/${id}`);
+  router.push(`/admin/edit/problem/${id}`);
 };
 
 const getDifficultyTextColor = (text) => {
@@ -135,7 +94,6 @@ const page = ref({
 });
 
 const getProblemList = () => {
-  console.log("currentPage" + page.value.currentPage);
   const problemDto = {
     pageSize: page.value.pageSize,
     currentPage: 1,
@@ -143,33 +101,20 @@ const getProblemList = () => {
   if (page.value.currentPage != null && page.value.currentPage != "") {
     problemDto.currentPage = page.value.currentPage;
   }
-  getProblemManageList(problemDto)
-    .then((res) => {
-      console.log(res.data.data);
-      data.value = res.data.data;
-      page.value.total = res.data.total;
-      page.value.pageSize = res.data.pageSize;
-      page.value.currentPage = res.data.currentPage;
-      console.log("page:");
-      console.log(page.value);
-    })
-    .catch((error) => {
-      Message.error("服务器繁忙");
-    });
+  getProblemManageList(problemDto).then((res) => {
+    data.value = res.data.data;
+    page.value.total = res.data.total;
+    page.value.pageSize = res.data.pageSize;
+    page.value.currentPage = res.data.currentPage;
+  });
 };
 
 getProblemList();
 
 const deleteProblem = (id) => {
-  console.log("删除问题:" + id);
-  deleteProblemApi(id)
-    .then((res) => {
-      console.log(res);
-      getProblemList();
-    })
-    .catch((err) => {
-      console.log(err);
-    });
+  deleteProblemApi(id).then((res) => {
+    getProblemList();
+  });
 };
 
 const solveProblem = (problemId) => {

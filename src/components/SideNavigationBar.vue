@@ -5,26 +5,22 @@ import { ref, watchEffect } from "vue";
 import { useRoute } from "vue-router";
 
 const publishProblem = () => {
-  console.log("跳转到发布题目页面");
   router.push("/admin/publish/problem");
 };
 
 const manageProblem = () => {
-  console.log("跳转到管理题目页面");
   router.push("/admin/manage/problem");
 };
 const route = useRoute();
 
 const selectedKeys = ref([route.path]);
 watchEffect(() => {
-  console.log("检测到route.path改变");
   // 注意：这里假设你有一个逻辑来确定基于当前路由的 selectedKeys
   // 这里只是一个简单的示例，直接将路由的 path 作为 selectedKeys
   selectedKeys.value = [route.path];
   if (route.path.includes("/admin/manage/problem")) {
     selectedKeys.value = ["/admin/manage/problem"];
   }
-  console.log(selectedKeys.value);
 });
 
 const updateSelectedKeys = () => {
@@ -39,7 +35,17 @@ const analyseProblem = () => {
   router.push("/admin/problem/analyse");
 };
 
-console.log();
+const publishArticle = () => {
+  router.push("/admin/publish/article");
+};
+
+const manageArticle = () => {
+  router.push("/admin/manage/article");
+};
+
+const userProfile = () => {
+  router.push("/admin/user/profile");
+};
 </script>
 
 <template>
@@ -53,8 +59,9 @@ console.log();
         <template #title>
           <span><IconCalendar />发布内容</span>
         </template>
-        <a-menu-item key="1_1">发布文章</a-menu-item>
-        <a-menu-item key="1_2">发布动态</a-menu-item>
+        <a-menu-item key="/admin/publish/article" @click="publishArticle"
+          >发布文章</a-menu-item
+        >
         <a-menu-item key="/admin/publish/problem" @click="publishProblem"
           >发布题目</a-menu-item
         >
@@ -63,7 +70,9 @@ console.log();
         <template #title>
           <span><IconCalendar />内容中心</span>
         </template>
-        <a-menu-item key="2_1">我的文章</a-menu-item>
+        <a-menu-item key="/admin/manage/article" @click="manageArticle"
+          >我的文章</a-menu-item
+        >
         <a-menu-item key="/admin/manage/problem" @click="manageProblem"
           >我的题目</a-menu-item
         >
@@ -84,9 +93,9 @@ console.log();
         <template #title>
           <span><IconCalendar />账号中心</span>
         </template>
-        <a-menu-item key="4_1">个人资料</a-menu-item>
-        <a-menu-item key="4_2">账号安全</a-menu-item>
-        <a-menu-item key="4_3">隐私安全</a-menu-item>
+        <a-menu-item key="/admin/user/profile" @click="userProfile"
+          >个人资料</a-menu-item
+        >
       </a-sub-menu>
     </a-menu>
   </a-layout-sider>

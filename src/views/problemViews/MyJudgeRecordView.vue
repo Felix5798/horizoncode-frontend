@@ -110,10 +110,7 @@ const judgeResult = ref("");
 
 const problemName = ref("");
 
-const searchProblemRecord = () => {
-  console.log(problemName.value);
-  console.log(judgeResult.value);
-};
+const searchProblemRecord = () => {};
 
 watch(
   () => judgeResult.value,
@@ -153,6 +150,7 @@ const hoverProblemId = ref(0);
       placeholder="Select"
       v-model:model-value="judgeResult"
       allow-clear
+      :trigger-props="{ updateAtScroll: true }"
     >
       <a-option>Accepted</a-option>
       <a-option>UnAccepted</a-option>

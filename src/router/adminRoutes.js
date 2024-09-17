@@ -1,9 +1,12 @@
 import SiderLayout from "@/layout/SiderLayout.vue";
-import PublishProblemView from "@/views/PublishProblemView.vue";
-import ManageProblemView from "@/views/ManageProblemView.vue";
+import PublishProblemView from "@/views/publishViews/PublishProblemView.vue";
+import ManageProblemView from "@/views/ContentViews/ManageProblemView.vue";
 import MyJudgeRecordView from "@/views/problemViews/MyJudgeRecordView.vue";
 import ProblemAnalyse from "@/views/problemViews/ProblemAnalyseView.vue";
 import ProblemAnalyseView from "@/views/problemViews/ProblemAnalyseView.vue";
+import PublishArticleView from "@/views/publishViews/PublishArticleView.vue";
+import ManageArticleView from "@/views/ContentViews/ManageArticleView.vue";
+import ProfileView from "@/views/userViews/ProfileView.vue";
 
 export const adminRoutes = [
   {
@@ -12,6 +15,11 @@ export const adminRoutes = [
     component: SiderLayout,
     meta: { stop: true },
     children: [
+      {
+        path: "publish/article",
+        component: PublishArticleView,
+        meta: { requireLogin: true, exact: true },
+      },
       {
         path: "publish/problem",
         component: PublishProblemView,
@@ -23,9 +31,19 @@ export const adminRoutes = [
         meta: { requireLogin: true },
       },
       {
-        path: "manage/problem/:id",
+        path: "edit/problem/:id",
         component: PublishProblemView,
         meta: { requireLogin: true, exact: true },
+      },
+      {
+        path: "manage/article",
+        component: ManageArticleView,
+        meta: { requireLogin: true },
+      },
+      {
+        path: "edit/article/:id",
+        component: PublishArticleView,
+        meta: { requireLogin: true },
       },
       {
         path: "problem/record",
@@ -35,6 +53,11 @@ export const adminRoutes = [
       {
         path: "problem/analyse",
         component: ProblemAnalyseView,
+        meta: { requireLogin: true, exact: true },
+      },
+      {
+        path: "user/profile",
+        component: ProfileView,
         meta: { requireLogin: true, exact: true },
       },
     ],

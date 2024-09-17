@@ -1,18 +1,398 @@
 <template>
-  <!--  <div class="home">-->
-  <!--    <img alt="Vue logo" src="../assets/logo.png" />-->
-  <!--    <HelloWorld msg="Welcome to Your Vue.js + TypeScript App" />-->
-  <!--  </div>-->
   <div class="main-body">
-    <div class="article-main">
-      <div class="submit-article">
-        {{ store.state.user?.loginUser }}
+    <!--      <a-space direction="vertical" size="large">-->
+    <!--        <a-input-search-->
+    <!--          :style="{ width: '600px' }"-->
+    <!--          placeholder="Please enter something"-->
+    <!--          class="search-input"-->
+    <!--          search-button-->
+    <!--        >-->
+    <!--          <template #button-icon>-->
+    <!--            <icon-search />-->
+    <!--          </template>-->
+    <!--          <template #button-default> 搜索</template>-->
+    <!--        </a-input-search>-->
+    <!--      </a-space>-->
+    <div class="article-body">
+      <div
+        class="article-head"
+        style="display: flex; justify-items: flex-start"
+      >
+        <a-tabs
+          :default-active-key="defaultChannel"
+          v-model:active-key="currentChannel"
+          @change="changeChannel"
+        >
+          <a-tab-pane
+            :key="channel"
+            :title="channel"
+            v-for="channel in channelList"
+          >
+          </a-tab-pane>
+        </a-tabs>
       </div>
-      <div class="article-body"></div>
+      <div class="article-container" v-for="(item, index) in articleList">
+        <div class="user-information-container">
+          <a-avatar :size="32" class="avatar">
+            <img alt="avatar" :src="item.authorAvatar" />
+          </a-avatar>
+          <div style="font-size: 16px; margin-left: 10px">
+            {{ item.authorName }}
+          </div>
+        </div>
+        <div class="article-title" @click="viewArticle(item)">
+          {{ item.title }}
+        </div>
+        <div class="article-content" @click="viewArticle(item)">
+          {{ item.briefContent }}
+        </div>
+        <div class="article-bottom">
+          <like
+            v-if="!item.ifLike"
+            theme="outline"
+            size="20"
+            fill="#000000"
+            @click="likeOperation(index)"
+          />
+          <like
+            v-if="item.ifLike"
+            theme="filled"
+            size="20"
+            fill="#ff0000"
+            @click="likeOperation(index)"
+          />
+          <div style="font-size: 14px; margin-left: 6px; margin-top: 2px">
+            {{ item.likeCount > 0 ? item.likeCount : "" }}
+          </div>
+          <star
+            theme="filled"
+            size="20"
+            fill="#f8e71c"
+            style="margin-left: 20px"
+            v-if="item.ifCollect"
+            @click="collectOperation(index)"
+          />
+          <star
+            theme="outline"
+            size="20"
+            fill="#000000"
+            style="margin-left: 20px"
+            v-if="!item.ifCollect"
+            @click="collectOperation(index)"
+          />
+          <div style="font-size: 14px; margin-left: 6px; margin-top: 2px">
+            {{ item.collectCount > 0 ? item.collectCount : "" }}
+          </div>
+          <comment
+            theme="outline"
+            size="20"
+            fill="#000000"
+            style="margin-left: 20px; margin-top: 4px"
+          />
+          <div style="font-size: 14px; margin-left: 6px; margin-top: 2px">
+            {{ item.commentCount > 0 ? item.commentCount : "" }}
+          </div>
+        </div>
+      </div>
     </div>
-    <div class="hot-search-body"></div>
+
+    <div>
+      <div class="hot-search-body">
+        <div class="hot-search-title">全站热搜</div>
+        <div class="hot-search-item" v-for="item in hotSearchList">
+          <div
+            class="hot-search-index"
+            :style="{ color: getHotSearchIndexColor(item) }"
+          >
+            {{ item.index }}
+          </div>
+          <div class="hot-search-content">{{ item.content }}</div>
+          <div class="hot-search-popularity">
+            {{ item.popularity }}
+            <fire
+              theme="filled"
+              size="12"
+              :fill="getHotSearchPopularityColor(item)"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
+<script setup>
+import { useStore } from "vuex";
+import { onMounted, onUnmounted, ref } from "vue";
+import { Like } from "@icon-park/vue-next";
+import { Star } from "@icon-park/vue-next";
+import { Comment } from "@icon-park/vue-next";
+import { Fire } from "@icon-park/vue-next";
+import { articleLoad, articleLoadMore, getAllChannels } from "@/api/ArticleApi";
+import { Message } from "@arco-design/web-vue";
+import {
+  collectArticle,
+  likeArticle,
+  unCollectArticle,
+  unlikeArticle,
+} from "@/api/ArticleInteractionApi"; // @ is an alias to /src
+const store = useStore();
+const articleList = ref([]);
+
+const viewArticle = (record) => {
+  window.open(`/article/${record.id}`, "_blank");
+};
+
+const likeOperation = (id) => {
+  if (articleList.value[id].ifLike) {
+    articleList.value[id].likeCount -= 1;
+    articleList.value[id].ifLike = false;
+    unlikeArticle(articleList.value[id].id)
+      .then((res) => {
+        if (res.data.code !== 200) {
+          Message.error("取消点赞失败");
+        }
+      })
+      .catch((error) => {
+        Message.error("取消点赞失败");
+      });
+  } else {
+    articleList.value[id].likeCount += 1;
+    articleList.value[id].ifLike = true;
+    likeArticle(articleList.value[id].id)
+      .then((res) => {
+        if (res.data.code !== 200) {
+          Message.error("点赞失败");
+        }
+      })
+      .catch((error) => {
+        Message.error("点赞失败");
+      });
+  }
+};
+const collectOperation = (id) => {
+  if (articleList.value[id].ifCollect) {
+    articleList.value[id].collectCount -= 1;
+    articleList.value[id].ifCollect = false;
+    unCollectArticle(articleList.value[id].id)
+      .then((res) => {
+        if (res.data.code !== 200) {
+          Message.error("取消收藏失败");
+        }
+      })
+      .catch((error) => {
+        Message.error("取消收藏失败");
+      });
+  } else {
+    articleList.value[id].collectCount += 1;
+    articleList.value[id].ifCollect = true;
+    collectArticle(articleList.value[id].id)
+      .then((res) => {
+        if (res.data.code !== 200) {
+          Message.error("收藏失败");
+        }
+      })
+      .catch((error) => {
+        Message.error("收藏失败");
+      });
+  }
+};
+
+const getHotSearchIndexColor = (item) => {
+  if (item.index === 1) {
+    return "red";
+  } else if (item.index === 2) {
+    return "#ff8000";
+  } else if (item.index === 3) {
+    return "#ffae00";
+  } else {
+    return "#9f9f9f";
+  }
+};
+const getHotSearchPopularityColor = (item) => {
+  if (item.index === 1) {
+    return "red";
+  } else if (item.index === 2) {
+    return "#ff8000";
+  } else if (item.index === 3) {
+    return "#ffae00";
+  } else {
+    return "#9f9f9f";
+  }
+};
+
+const hotSearchList = ref([
+  {
+    index: 1,
+    content: "余胜军超越了詹姆斯·高斯林,成为了JAVA之父",
+    popularity: 10020,
+  },
+  {
+    index: 2,
+    content: "Python 4.0即将发布",
+    popularity: 5890,
+  },
+  {
+    index: 3,
+    content: "JavaScript框架大比拼",
+    popularity: 5120,
+  },
+  {
+    index: 4,
+    content: "Rust被评为最受欢迎语言",
+    popularity: 4780,
+  },
+  {
+    index: 5,
+    content: "华为推出鸿蒙开发者工具",
+    popularity: 5350,
+  },
+  {
+    index: 6,
+    content: "程序员如何防止脱发",
+    popularity: 5980,
+  },
+  {
+    index: 7,
+    content: "谷歌AI获语言测试冠军",
+    popularity: 4850,
+  },
+  {
+    index: 8,
+    content: "微软发布新云计算服务",
+    popularity: 5600,
+  },
+]);
+
+const defaultChannel = null;
+const channelList = ref([]);
+const currentChannel = ref();
+const currentLastArticleId = ref();
+const getCurrentChannel = (channel) => {
+  console.log(channel);
+};
+
+const maxTime = ref();
+
+const loading = ref(false);
+const noMore = ref(false);
+const loadMore = () => {
+  getArticleLoadMore();
+};
+
+const getAllTags = () => {
+  getAllChannels().then((res) => {
+    if (res.data.code === 200) {
+      channelList.value = res.data.data;
+    }
+  });
+};
+
+getAllTags();
+
+// 处理滚动事件
+const handleScroll = () => {
+  if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 500) {
+    // 当滚动到接近底部时触发
+    console.log("load more");
+  }
+};
+
+const getArticleLoad = () => {
+  var articleDto = {
+    type: 1,
+    maxTime: maxTime.value,
+    size: null,
+    channel: currentChannel.value,
+  };
+  articleLoad(articleDto)
+    .then((res) => {
+      if (res.data.code === 200) {
+        if (res.data.data === null) {
+          ifLoadAll.value = true;
+          articleList.value = null;
+          console.log("null");
+          return;
+        }
+        articleList.value = res.data.data.articleHomeVoList;
+
+        maxTime.value = res.data.data.maxTime;
+        currentLastArticleId.value = res.data.data.lastArticleId;
+      }
+    })
+    .catch((err) => {
+      Message.error(err.message);
+    });
+};
+
+const changeChannel = () => {
+  currentLastArticleId.value = null;
+  maxTime.value = null;
+  ifLoadAll.value = false;
+  getArticleLoad();
+};
+
+const ifLoadAll = ref(false);
+
+const getArticleLoadMore = () => {
+  if (ifLoadAll.value) {
+    return;
+  }
+  var articleDto = {
+    type: 1,
+    maxTime: maxTime.value,
+    size: null,
+    channel: currentChannel.value,
+  };
+  articleLoadMore(articleDto)
+    .then((res) => {
+      if (res.data.code === 200) {
+        if (res.data.data === null) {
+          ifLoadAll.value = true;
+          return;
+        }
+        if (res.data.data.lastArticleId !== currentLastArticleId.value) {
+          maxTime.value = res.data.data.maxTime;
+          var currentArticleList = [
+            ...articleList.value,
+            ...res.data.data.articleHomeVoList,
+          ];
+          articleList.value = currentArticleList;
+          currentLastArticleId.value = res.data.data.lastArticleId;
+        }
+      }
+    })
+    .catch((err) => {
+      Message.error(err.message);
+    });
+};
+
+// 添加滚动事件监听器
+onMounted(() => {
+  window.addEventListener("scroll", function () {
+    // 获取文档的总高度
+    var docHeight = document.documentElement.scrollHeight;
+
+    // 获取视口的高度
+    var viewportHeight = window.innerHeight;
+
+    // 获取当前滚动位置
+    var scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+
+    // 检查是否滚动到底部
+    if (scrollTop + viewportHeight + 5 >= docHeight) {
+      console.log("滚动条已滚动到底部");
+      loadMore();
+      // 在这里添加你希望在滚动到底部时执行的代码
+    }
+  });
+  getArticleLoad();
+});
+
+// 移除滚动事件监听器
+onUnmounted(() => {
+  window.removeEventListener("scroll", handleScroll);
+});
+</script>
 <style>
 .submit-article {
   width: 800px;
@@ -22,35 +402,149 @@
   border-radius: 12px; /* 圆角的半径，可以根据需要调整 */
 }
 
-@media screen and (max-width: 1200px) {
-  .article-body {
-    margin-left: 0; /* 左对齐 */
+@media screen and (max-width: 1400px) {
+  .main-body {
+    display: flex;
+    align-items: flex-start;
   }
 }
 
+.article-head {
+  margin-top: 10px;
+  margin-bottom: 20px;
+}
+
 .article-body {
-  width: 800px;
-  height: 580px;
-  margin-top: 30px;
-  background: #ffffff;
+  width: 700px;
+  margin-top: 20px;
   border-radius: 12px; /* 圆角的半径，可以根据需要调整 */
+}
+
+.article-container {
+  width: 700px;
+  margin-top: 20px;
+  background-color: #ffffff;
+  border-radius: 12px;
+  border: 1px solid #bdbdbd;
 }
 
 .main-body {
   display: flex;
+  justify-content: center;
 }
-.article-main {
+.user-information-container {
+  width: 100%;
+  margin-top: 10px;
+  margin-left: 20px;
+  display: flex;
+  height: 36px;
+  align-items: center;
 }
+
+.article-content {
+  display: flex;
+  align-items: flex-start;
+  height: 64px;
+
+  margin-top: 10px;
+  margin-left: 20px;
+  margin-right: 20px;
+  margin-bottom: 10px;
+  width: 650px;
+  overflow: hidden; /* 隐藏溢出的内容 */
+  white-space: normal; /* 允许换行 */
+  word-break: break-word; /* 单词过长时在合适位置断行 */
+}
+
+.article-title {
+  margin-top: 4px;
+  font-size: 16px;
+  font-family: "Microsoft YaHei", "Heiti SC", "SimHei", sans-serif; /* 设置黑体字体族 */
+  font-weight: bold;
+  margin-left: 20px;
+  display: flex;
+  align-items: flex-start;
+}
+
+.article-title:hover {
+  cursor: pointer;
+}
+
+.article-content:hover {
+  cursor: pointer;
+}
+
+.article-bottom {
+  width: 100%;
+  margin-top: 8px;
+  margin-bottom: 8px;
+  margin-left: 20px;
+  display: flex;
+  height: 36px;
+  align-items: center;
+}
+
 .hot-search-body {
-  width: 260px;
-  height: 420px;
+  width: 290px;
+  height: auto;
   margin-left: 50px;
-  margin-top: 30px;
+  margin-top: 40px;
   background: #ffffff;
+  border: 1px solid #bdbdbd;
   border-radius: 8px; /* 圆角的半径，可以根据需要调整 */
+  padding-bottom: 5px;
+}
+.search-input {
+  margin-top: 40px;
+  margin-bottom: 30px;
+}
+.hot-search-title {
+  height: 30px;
+  background-color: #ffd4fa;
+  font-size: 16px;
+  font-family: "Microsoft YaHei", "Heiti SC", "SimHei", sans-serif; /* 设置黑体字体族 */
+  font-weight: bold;
+  display: flex;
+  align-items: flex-start;
+  padding-top: 10px;
+  padding-left: 15px;
+  overflow: hidden;
+  border-top-left-radius: 8px; /* 左上角圆角 */
+  border-top-right-radius: 8px; /* 右上角圆角 */
+  margin-bottom: 4px;
+}
+.hot-search-item {
+  margin: 4px;
+
+  padding-top: 8px;
+  padding-bottom: 8px;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+
+  padding-left: 12px;
+}
+.hot-search-item:hover {
+  background-color: #f3f3f3;
+  cursor: pointer; /* 鼠标滑过时背景颜色变为灰色 */
+}
+.hot-search-index {
+  font-size: 16px;
+  font-family: "Microsoft YaHei", "Heiti SC", "SimHei", sans-serif; /* 设置黑体字体族 */
+  font-weight: bold;
+  margin-left: 5px;
+}
+.hot-search-content {
+  width: 170px;
+  font-size: 16px;
+  margin-left: 15px;
+  overflow: hidden; /* 隐藏溢出的内容 */
+  white-space: normal; /* 允许换行 */
+  word-break: break-word; /* 单词过长时在合适位置断行 */
+}
+.hot-search-popularity {
+  margin-right: 10px;
+  margin-left: auto;
+  font-size: 12px;
 }
 </style>
-<script setup>
-import { useStore } from "vuex"; // @ is an alias to /src
-const store = useStore();
-</script>
