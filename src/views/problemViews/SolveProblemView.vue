@@ -16,10 +16,10 @@
         <div class="tag-container">
           <a-tag
             style="margin: 0px 0px 0px 10px"
-            :color="selectColor(problem.dfficulty)"
-            v-if="problem.dfficulty"
+            :color="selectColor(problem.difficulty)"
+            v-if="problem.difficulty"
           >
-            {{ problem.dfficulty }}
+            {{ problem.difficulty }}
           </a-tag>
           <a-tag style="margin: 0px 0px 0px 10px" v-for="tag in problem.tags">
             {{ tag }}
@@ -51,6 +51,7 @@
             }"
             v-model:model-value="languageView"
             placeholder="Please select ..."
+            :trigger-props="{ updateAtScroll: true }"
           >
             <a-option>c</a-option>
             <a-option>c++</a-option>
@@ -82,28 +83,17 @@ import MonacoEditor from "@/components/MonacoEditor.vue";
 import { Code } from "@icon-park/vue-next";
 import { computed, ref, watch } from "vue";
 import router from "@/router";
-const problem = {
-  name: "## 114.张三的背包",
-  dfficulty: "简单",
-  tags: ["动态规划", "背包", "01背包"],
-  description: `
-这是一个段落，可以在这里写一些文字asdf asdf sadf asdf sad sadf asdf dsaf sadf sa fsadf dsaf aasdf asdf asdf asdf asdf asdf asdf 。
-## 标题二
-这是另一个段落。
-### 标题三
-这是一个列表：
-- 项目一
-- 项目二
-- 项目三
-### 标题四
-这是一个表格：
-| 列1 | 列2 | 列3 |
-| --- | --- | --- |
-| 1   | 2   | 3   |
-| 4   | 5   | 6   |
-##### 标题五
-这是一个链接：[Google](https://www.google.com/)`,
-};
+import { getProblemById } from "@/api/ProblemApi";
+import { Message } from "@arco-design/web-vue";
+import { useRoute } from "vue-router";
+import { submitProblemApi } from "@/api/ProblemSubmit";
+const route = useRoute();
+const problem = ref({
+  name: null,
+  difficulty: null,
+  tags: [],
+  description: null,
+});
 const selectColor = (difficulty) => {
   switch (difficulty) {
     case "简单":
@@ -119,8 +109,17 @@ const language = ref("c");
 const languageView = ref("c");
 
 const submitProblem = () => {
-  console.log(codeValue.value);
-  router.push("/problem/record/1");
+  var problemSubmitDto = {
+    code: codeValue.value,
+    language: language.value,
+    problemId: route.params.id,
+  };
+  submitProblemApi(problemSubmitDto).then((res) => {
+    router.push({
+      path: `/problem/record/${res.data.data}`,
+      state: { type: "realtime" },
+    });
+  });
 };
 const codeValue = ref(
   "#include <stdio.h>\n" +
@@ -140,46 +139,13 @@ watch(languageView, (newValue) => {
   if (newValue === "c++") {
     language.value = "cpp";
   }
-  switch (newValue) {
-    case "c++":
-      codeValue.value =
-        "#include <iostream>\n" +
-        "\n" +
-        "int main() {\n" +
-        '    std::cout << "Hello, World!" << std::endl;\n' +
-        "    return 0;\n" +
-        "}\n";
-      break;
-    case "java":
-      codeValue.value =
-        "public class Main {\n" +
-        "    public static void main(String[] args) {\n" +
-        '        System.out.println("Hello, World!");\n' +
-        "    }\n" +
-        "}\n";
-      break;
-    case "python":
-      codeValue.value = 'print("Hello, World!")\n';
-      break;
-    case "go":
-      codeValue.value =
-        "package main\n" +
-        "\n" +
-        'import "fmt"\n' +
-        "\n" +
-        "func main() {\n" +
-        '    fmt.Println("Hello, World!")\n' +
-        "}\n";
-      break;
-    case "javascript":
-      codeValue.value =
-        "package main\n" +
-        "\n" +
-        'import "fmt"\n' +
-        "\n" +
-        "func main() {\n" +
-        '    fmt.Println("Hello, World!")\n' +
-        "}\n";
+});
+
+getProblemById(route.params.id).then((res) => {
+  if (res.data.code === 200) {
+    problem.value = res.data.data;
+  } else {
+    Message.error("服务器繁忙,无法显示题目");
   }
 });
 </script>

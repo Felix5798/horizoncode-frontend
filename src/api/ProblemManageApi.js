@@ -38,3 +38,11 @@ export function getProblemManageVo(problemId) {
     },
   });
 }
+
+export function updateProblem(problemForm) {
+  return request({
+    url: "/problem/manage",
+    method: "put",
+    data: problemForm,
+  });
+}

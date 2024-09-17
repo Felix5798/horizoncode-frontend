@@ -5,6 +5,7 @@
         class="problem-list-button"
         size="large"
         @select="selectProblemList"
+        :trigger-props="{ updateAtScroll: true }"
       >
         题单
         <template #icon>
@@ -162,18 +163,21 @@
       </template>
       <template #difficultySlot="{ record }">
         <span :style="{ color: getDifficultyTextColor(record.difficulty) }">{{
-          record.difficulty
+          getDifficultText(record.difficulty)
         }}</span>
+      </template>
+      <template #acceptRateSlot="{ record }">
+        <span :style="{}">{{ getAcceptRateText(record.acceptRate) }}</span>
       </template>
       <template #statusSlot="{ record }">
         <check-small
-          v-if="record.status === '通过'"
+          v-if="record.status === 2"
           theme="filled"
           size="20"
           fill="#24b348"
         />
         <close-small
-          v-if="record.status === '尝试'"
+          v-if="record.status === 1"
           theme="filled"
           size="20"
           fill="#ff4000"
@@ -183,7 +187,7 @@
     <div class="pagination-container">
       <a-pagination
         :page-size="10"
-        @change="getProblemList"
+        @change="selectProblem"
         v-model:current="page.currentPage"
         v-model:total="page.total"
       />
@@ -197,6 +201,8 @@ import { computed, reactive, ref } from "vue";
 import { CheckSmall, CloseSmall } from "@icon-park/vue-next";
 
 import { useRouter } from "vue-router";
+import { getAllTags, listRequiredProblem } from "@/api/ProblemApi";
+import { Message } from "@arco-design/web-vue";
 
 const router = useRouter();
 
@@ -206,94 +212,91 @@ const columns = reactive([
     dataIndex: "status",
     slotName: "statusSlot",
     width: 50,
+    sortable: {
+      sortDirections: ["ascend", "descend"],
+    },
   },
   {
     title: "题号",
     dataIndex: "id",
-    width: 70,
+    width: 100,
+    sortable: {
+      sortDirections: ["ascend", "descend"],
+    },
   },
   {
     title: "题目名称",
     dataIndex: "name",
     slotName: "nameSlot",
-    width: 460,
+    width: 400,
+    sortable: {
+      sortDirections: ["ascend", "descend"],
+    },
   },
   {
     title: "标签",
     dataIndex: "tags",
     slotName: "tagSlot",
-    width: 220,
+    width: 200,
   },
   {
     title: "难度",
     dataIndex: "difficulty",
     slotName: "difficultySlot",
-    width: 80,
+    width: 100,
+    sortable: {
+      sortDirections: ["ascend", "descend"],
+    },
   },
 
   {
     title: "提交数",
     dataIndex: "submitTotal",
-    width: 80,
+    width: 100,
+    sortable: {
+      sortDirections: ["ascend", "descend"],
+    },
   },
   {
     title: "通过数",
     dataIndex: "acceptTotal",
-    width: 80,
+    width: 100,
+    sortable: {
+      sortDirections: ["ascend", "descend"],
+    },
   },
   {
     title: "通过率",
-    width: 80,
+    dataIndex: "acceptRate",
+    width: 100,
+    slotName: "acceptRateSlot",
+    sortable: {
+      sortDirections: ["ascend", "descend"],
+    },
   },
 ]);
-const data = ref([
-  {
-    status: "通过",
-    id: 1,
-    name: "A+B problem",
-    tags: ["模拟"],
-    difficulty: "简单",
-    submitTotal: 128,
-    acceptTotal: 114,
-  },
-  {
-    status: "尝试",
-    id: 2,
-    name: "编辑距离",
-    tags: ["动态规划"],
-    difficulty: "中等",
-    submitTotal: 60,
-    acceptTotal: 24,
-  },
-  {
-    status: "通过",
-    id: 3,
-    name: "张三的最短路问题",
-    tags: ["最短路", "堆"],
-    difficulty: "中等",
-    submitTotal: 0,
-    acceptTotal: 0,
-  },
-  {
-    status: "未尝试",
-    id: 4,
-    name: "[NOIP2002 提高组] 字串变换",
-    tags: ["字符串", "搜索", "广度优先搜索,BFS", "剪枝", "折半搜索"],
-    difficulty: "困难",
-    submitTotal: 0,
-    acceptTotal: 0,
-  },
-]);
+const data = ref([]);
 const getDifficultyTextColor = (text) => {
   switch (text) {
-    case "简单":
+    case 1:
       return "#24b348";
-    case "中等":
+    case 2:
       return "orange";
-    case "困难":
+    case 3:
       return "red";
     default:
       return "black";
+  }
+};
+
+const getDifficultText = (difficulty) => {
+  switch (difficulty) {
+    case 3:
+      return "困难";
+    case 2:
+      return "中等";
+    case 1:
+      return "简单";
   }
 };
 
@@ -310,6 +313,13 @@ const getStatusTextColor = (text) => {
   }
 };
 
+const getAcceptRateText = (acceptRate) => {
+  if (acceptRate === -1) {
+    return "-----";
+  }
+  return `${acceptRate.toFixed(2)}%`;
+};
+
 const page = ref({
   pageSize: 10,
   total: 1,
@@ -321,29 +331,9 @@ const problemList = ref("");
 const status = ref("");
 const difficulty = ref("");
 const problemName = ref("");
-const checkTagList = ref(["动态规划", "测试3", "记忆化搜索", "KMP算法"]);
+const checkTagList = ref([]);
 const hoverTagList = ref([]);
-const allTagList = ref([
-  "动态规划",
-  "字符串",
-  "入门",
-  "测试1",
-  "测试2",
-  "测试3",
-  "扩展欧几里得定理",
-  "01背包",
-  "完全背包",
-  "多重背包",
-  "凸包",
-  "递归",
-  "记忆化搜索",
-  "广度优先搜索,BFS",
-  "深度优先搜多,DFS",
-  "KMP算法",
-  "图论",
-  "最短路",
-  "dijkstra算法",
-]);
+const allTagList = ref([]);
 
 /**
  * 以下为筛选条件
@@ -432,14 +422,32 @@ const solveProblem = (problemId) => {
 
 const selectProblem = () => {
   const selectProblemDto = {
-    problemList: problemList.value,
+    problemListName: problemList.value,
     status: status.value,
     difficulty: difficulty.value,
     tags: checkTagList.value,
     problemName: problemName.value,
+    pageSize: page.value.pageSize,
+    currentPage: page.value.currentPage,
   };
-  console.log(selectProblemDto);
+  listRequiredProblem(selectProblemDto).then((res) => {
+    if (res.data.code === 200) {
+      data.value = res.data.data;
+      page.value.total = res.data.total;
+      return;
+    }
+    Message.error("服务器繁忙，无法获取题目信息");
+  });
 };
+
+getAllTags().then((res) => {
+  if (res.data.code === 200) {
+    allTagList.value = res.data.data;
+    return;
+  }
+  Message.error("无法获取全部的标签信息,抱歉");
+});
+selectProblem();
 </script>
 <style>
 .manage-problem {

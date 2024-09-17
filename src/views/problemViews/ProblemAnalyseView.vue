@@ -11,107 +11,105 @@ import VChart from "@visactor/vchart";
 
 const chartContainer = ref(null);
 
-const acceptNum = ref(324);
-const totalNum = ref(3201);
-
-const easyNum = ref(102);
-const middleNum = ref(150);
-const hardNum = ref(72);
+const acceptData = ref({
+  acceptNum: 50,
+  total: 1000,
+  easyNum: 18,
+  middleNum: 24,
+  hardNum: 8,
+  easyTotal: 300,
+  middleTotal: 400,
+  hardTotal: 300,
+});
 
 const spec = {
   type: "pie",
   data: [
     {
-      name: "data1",
+      id: "id0",
       values: [
-        { value: `${easyNum.value}`, name: "A", radius: 100 },
-        { value: `${middleNum.value}`, name: "B", radius: 100 },
-        { value: `${hardNum.value}`, name: "C", radius: 100 },
+        {
+          type: "简单",
+          value: acceptData.value.easyNum,
+          text: acceptData.value.easyNum + "/" + acceptData.value.easyTotal,
+        },
+        {
+          type: "中等",
+          value: acceptData.value.middleNum,
+          text: acceptData.value.middleNum + "/" + acceptData.value.middleTotal,
+        },
+        {
+          type: "困难",
+          value: acceptData.value.hardNum,
+          text: acceptData.value.hardNum + "/" + acceptData.value.hardTotal,
+        },
       ],
     },
   ],
-  valueField: "value",
-  categoryField: "name",
-  seriesField: "name",
-  radius: 0.8,
+  outerRadius: 0.8,
   innerRadius: 0.5,
-  startAngle: -90,
-  endAngle: 250,
+  padAngle: 0.6,
+  valueField: "value",
+  categoryField: "type",
+  color: ["#24b348", "orange", "red"],
   pie: {
     style: {
-      outerRadius: (datum) => datum.radius,
-      innerRadius: () => 60,
-      cornerRadius: 2,
+      cornerRadius: 10,
+    },
+    state: {
+      hover: {
+        outerRadius: 0.85,
+        stroke: "#000",
+        lineWidth: 1,
+      },
+      selected: {
+        outerRadius: 0.85,
+        stroke: "#000",
+        lineWidth: 1,
+      },
     },
   },
-  animationNormal: {
-    pie: [
-      {
-        startTime: 100,
-        loop: 0,
-        timeSlices: [
-          {
-            effects: {
-              channel: {
-                fillOpacity: { to: 0.3 },
-              },
-            },
-            duration: 500,
-          },
-        ],
-      },
-      {
-        loop: true,
-        startTime: 800,
-        oneByOne: true,
-        timeSlices: [
-          {
-            effects: {
-              channel: {
-                fillOpacity: { to: 1 },
-                outerRadius: { to: (datum) => datum.radius + 10 },
-              },
-            },
-            duration: 500,
-          },
-          {
-            effects: {
-              channel: {
-                fillOpacity: { to: 1 },
-                outerRadius: { to: (datum) => datum.radius + 10 },
-              },
-              easing: "linear",
-            },
-            duration: 500,
-          },
-          {
-            effects: {
-              channel: {
-                fillOpacity: { to: 1 },
-                outerRadius: { to: (datum) => datum.radius + 10 },
-              },
-            },
-            duration: 500,
-          },
-        ],
-      },
-    ],
+  label: {
+    visible: true,
   },
   tooltip: {
-    visible: false,
+    mark: {
+      content: [
+        {
+          key: (datum) => datum["type"],
+          value: (datum) => datum["text"],
+        },
+      ],
+    },
   },
   indicator: {
-    id: "indicator",
     visible: true,
-    fixed: true,
+    trigger: "select",
+    title: {
+      visible: true,
+      style: {
+        fontSize: 18,
+        text: (data) => {
+          if (data) {
+            const value = data["type"];
+            return value ? value : null;
+          }
+          return "通过";
+        },
+      },
+    },
     content: [
       {
         visible: true,
         style: {
-          fontSize: 20,
-          text: `${acceptNum.value}/${totalNum.value}`,
-          fillOpacity: 0.8,
-          fontWeight: 600,
+          fontSize: 18,
+          text: (data) => {
+            if (data) {
+              const value = data["value"];
+              return value ? `${value}%` : null;
+            }
+            return acceptData.value.acceptNum + "/" + acceptData.value.total;
+          },
         },
       },
     ],
