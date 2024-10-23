@@ -29,7 +29,7 @@ const commentList = ref([
       "https://p1-arco.byteimg.com/tos-cn-i-uwbnlip3yd/3ee5f13fb09879ecb5185e440cef6eb9.png~tplv-uwbnlip3yd-webp.webp",
     author: "黑悟空",
     likeCount: 14,
-    content: "打胶打你妈",
+    content: "SpringBoot启动",
     dateTime: "2024-9-17 8:02",
     ifLike: false,
     canDelete: false,
@@ -38,9 +38,9 @@ const commentList = ref([
         id: 101,
         avatar:
           "https://p1-arco.byteimg.com/tos-cn-i-uwbnlip3yd/9eeb1800d9b78349b24682c3518ac4a3.png~tplv-uwbnlip3yd-webp.webp",
-        author: "冲哥",
+        author: "鼠鼠",
         likeCount: 3,
-        content: "每天晚上冲三发",
+        content: "学不会spring",
         replyAuthorId: null,
         authorId: 12,
         replyAuthorName: null,
@@ -54,7 +54,7 @@ const commentList = ref([
         author: "退钱哥",
         likeCount: 5,
         ifLike: false,
-        content: "Money fuckYourMother(){\nwatchFootBall();\nreturn money;}",
+        content: "java程序员就是spring程序员",
         replyAuthorId: 12,
         authorId: 21,
         replyAuthorName: "冲哥",
@@ -343,7 +343,7 @@ selectArticleById();
           theme="filled"
           size="20"
           fill="#ff0000"
-          @click="collectOperation"
+          @click="likeOperation"
         />
         <div style="font-size: 14px; margin-left: 6px; margin-top: 2px">
           {{ article.likeCount > 0 ? article.likeCount : "" }}

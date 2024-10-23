@@ -12,14 +12,14 @@ import VChart from "@visactor/vchart";
 const chartContainer = ref(null);
 
 const acceptData = ref({
-  acceptNum: 50,
-  total: 1000,
-  easyNum: 18,
-  middleNum: 24,
-  hardNum: 8,
-  easyTotal: 300,
-  middleTotal: 400,
-  hardTotal: 300,
+  acceptNum: 5,
+  total: 12,
+  easyNum: 3,
+  middleNum: 1,
+  hardNum: 1,
+  easyTotal: 3,
+  middleTotal: 6,
+  hardTotal: 3,
 });
 
 const spec = {

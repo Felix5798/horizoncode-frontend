@@ -134,9 +134,11 @@ import {
   likeArticle,
   unCollectArticle,
   unlikeArticle,
-} from "@/api/ArticleInteractionApi"; // @ is an alias to /src
+} from "@/api/ArticleInteractionApi";
+import { useRoute } from "vue-router"; // @ is an alias to /src
 const store = useStore();
 const articleList = ref([]);
+const searchContent = ref();
 
 const viewArticle = (record) => {
   window.open(`/article/${record.id}`, "_blank");
@@ -223,43 +225,33 @@ const getHotSearchPopularityColor = (item) => {
 const hotSearchList = ref([
   {
     index: 1,
-    content: "余胜军超越了詹姆斯·高斯林,成为了JAVA之父",
-    popularity: 10020,
+    content: "学习Java狠狠赚一笔",
+    popularity: 5002,
   },
   {
     index: 2,
-    content: "Python 4.0即将发布",
-    popularity: 5890,
+    content: "华为正式发布原生鸿蒙系统",
+    popularity: 4523,
   },
   {
     index: 3,
-    content: "JavaScript框架大比拼",
-    popularity: 5120,
+    content: "面试官是前女友",
+    popularity: 4003,
   },
   {
     index: 4,
-    content: "Rust被评为最受欢迎语言",
-    popularity: 4780,
+    content: "字节跳动实习生攻击大模型",
+    popularity: 3918,
   },
   {
     index: 5,
-    content: "华为推出鸿蒙开发者工具",
-    popularity: 5350,
+    content: "26届Java实习建议",
+    popularity: 2108,
   },
   {
     index: 6,
     content: "程序员如何防止脱发",
-    popularity: 5980,
-  },
-  {
-    index: 7,
-    content: "谷歌AI获语言测试冠军",
-    popularity: 4850,
-  },
-  {
-    index: 8,
-    content: "微软发布新云计算服务",
-    popularity: 5600,
+    popularity: 1789,
   },
 ]);
 
@@ -267,6 +259,7 @@ const defaultChannel = null;
 const channelList = ref([]);
 const currentChannel = ref();
 const currentLastArticleId = ref();
+const route = useRoute();
 const getCurrentChannel = (channel) => {
   console.log(channel);
 };
@@ -303,6 +296,7 @@ const getArticleLoad = () => {
     maxTime: maxTime.value,
     size: null,
     channel: currentChannel.value,
+    searchContent: searchContent.value,
   };
   articleLoad(articleDto)
     .then((res) => {
@@ -342,6 +336,7 @@ const getArticleLoadMore = () => {
     maxTime: maxTime.value,
     size: null,
     channel: currentChannel.value,
+    searchContent: searchContent.value,
   };
   articleLoadMore(articleDto)
     .then((res) => {
@@ -368,6 +363,7 @@ const getArticleLoadMore = () => {
 
 // 添加滚动事件监听器
 onMounted(() => {
+  console.log("初始化");
   window.addEventListener("scroll", function () {
     // 获取文档的总高度
     var docHeight = document.documentElement.scrollHeight;
@@ -385,6 +381,10 @@ onMounted(() => {
       // 在这里添加你希望在滚动到底部时执行的代码
     }
   });
+  if (route.params != null) {
+    searchContent.value = route.params.content;
+    console.log("route:", route.params.content);
+  }
   getArticleLoad();
 });
 

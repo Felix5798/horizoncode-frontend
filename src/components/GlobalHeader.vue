@@ -3,7 +3,7 @@
     <div class="global-header-container">
       <div class="router">
         <div class="title-bar">
-          <img class="logo" src="../assets/leetcodelogo.jpg" />
+          <!--          <img class="logo" src="../assets/leetcodelogo.jpg" />-->
         </div>
         <a-menu
           mode="horizontal"
@@ -29,6 +29,7 @@
             <a-input-search
               :style="{ width: '200px' }"
               placeholder="Please enter something"
+              @change="search"
             />
           </a-space>
         </div>
@@ -415,6 +416,15 @@ import { Message } from "@arco-design/web-vue";
 import { removeToken, setToken } from "@/request/token";
 import { getUserInfo } from "@/api/UserInfoApi";
 import { postUserLogin } from "@/api/UserLoginApi";
+
+const search = (value) => {
+  console.log("value", value);
+  if (value != null && value !== "") {
+    window.location.href = `/search/${value}`;
+  } else {
+    window.location.href = `/`;
+  }
+};
 
 const selectedKeys = ref(["/"]);
 const router = useRouter();
