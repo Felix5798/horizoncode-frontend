@@ -14,55 +14,24 @@ import { useRoute } from "vue-router";
 import store from "@/store";
 import {
   collectArticle,
+  deleteCommentApi,
+  deleteReplyApi,
+  getCommentApi,
   likeArticle,
+  likeComment,
+  likeReply,
+  publishCommentApi,
+  publishReplyApi,
   unCollectArticle,
   unlikeArticle,
+  unLikeComment,
+  unLikeReply,
 } from "@/api/ArticleInteractionApi";
 const ifPublish = ref(true);
 const route = useRoute();
 const article = ref();
 
-const commentList = ref([
-  {
-    id: 1,
-    avatar:
-      "https://p1-arco.byteimg.com/tos-cn-i-uwbnlip3yd/3ee5f13fb09879ecb5185e440cef6eb9.png~tplv-uwbnlip3yd-webp.webp",
-    author: "黑悟空",
-    likeCount: 14,
-    content: "SpringBoot启动",
-    dateTime: "2024-9-17 8:02",
-    ifLike: false,
-    canDelete: false,
-    replyCommentList: [
-      {
-        id: 101,
-        avatar:
-          "https://p1-arco.byteimg.com/tos-cn-i-uwbnlip3yd/9eeb1800d9b78349b24682c3518ac4a3.png~tplv-uwbnlip3yd-webp.webp",
-        author: "鼠鼠",
-        likeCount: 3,
-        content: "学不会spring",
-        replyAuthorId: null,
-        authorId: 12,
-        replyAuthorName: null,
-        ifLike: false,
-        canDelete: false,
-      },
-      {
-        id: 102,
-        avatar:
-          "https://p1-arco.byteimg.com/tos-cn-i-uwbnlip3yd/9eeb1800d9b78349b24682c3518ac4a3.png~tplv-uwbnlip3yd-webp.webp",
-        author: "退钱哥",
-        likeCount: 5,
-        ifLike: false,
-        content: "java程序员就是spring程序员",
-        replyAuthorId: 12,
-        authorId: 21,
-        replyAuthorName: "冲哥",
-        canDelete: false,
-      },
-    ],
-  },
-]);
+const commentList = ref([]);
 
 const likeOperation = () => {
   if (article.value.ifLike) {
@@ -162,13 +131,65 @@ const commentReplyBoxUnShow = () => {
   currentReplyIndex.value.innerIndex = null;
 };
 
-const onLikeChange = (item) => {
-  if (item.ifLike) {
-    item.ifLike = false;
-    item.likeCount--;
+const onLikeCommentChange = (item) => {
+  if (!item.ifLike) {
+    likeComment(item.id)
+      .then((res) => {
+        if (res.data.code === 200) {
+          item.ifLike = true;
+          item.likeCount++;
+        } else {
+          Message.error("点赞失败");
+        }
+      })
+      .catch((err) => {
+        Message.error("点赞失败");
+      });
   } else {
-    item.ifLike = true;
-    item.likeCount++;
+    unLikeComment(item.id)
+      .then((res) => {
+        if (res.data.code === 200) {
+          item.ifLike = false;
+          item.likeCount--;
+        } else {
+          Message.error("取消点赞失败");
+        }
+      })
+      .catch((err) => {
+        Message.error("取消点赞失败");
+      });
+  }
+};
+
+const onLikeReplyChange = (item) => {
+  console.log("点赞回复");
+  console.log(item);
+  if (!item.ifLike) {
+    likeReply(item.id)
+      .then((res) => {
+        if (res.data.code === 200) {
+          item.ifLike = true;
+          item.likeCount++;
+        } else {
+          Message.error("点赞失败");
+        }
+      })
+      .catch((err) => {
+        Message.error("点赞失败");
+      });
+  } else {
+    unLikeReply(item.id)
+      .then((res) => {
+        if (res.data.code === 200) {
+          item.ifLike = false;
+          item.likeCount--;
+        } else {
+          Message.error("取消点赞失败");
+        }
+      })
+      .catch((err) => {
+        Message.error("取消点赞失败");
+      });
   }
 };
 
@@ -176,33 +197,29 @@ const currentComment = ref("");
 
 const currentReply = ref("");
 
-const getAuthorAndReply = (item) => {
-  if (item.replyAuthorName === null || item.replyAuthorName === "") {
-    return item.author;
-  }
-  return item.author + "\n" + "回复:@" + item.replyAuthorName;
-};
+// const getAuthorAndReply = (item) => {
+//   if (item.replyAuthorName === null || item.replyAuthorName === "") {
+//     return item.author;
+//   }
+//   return item.author + "\n" + "回复:@" + item.replyAuthorName;
+// };
 
 const replyComment = (outerIndex, content) => {
-  currentReply.value = "";
-  var cur = {
-    id: 124,
-    avatar:
-      "https://p1-arco.byteimg.com/tos-cn-i-uwbnlip3yd/3ee5f13fb09879ecb5185e440cef6eb9.png~tplv-uwbnlip3yd-webp.webp",
-    author: "张三",
-    likeCount: 0,
+  var replyDto = {
+    articleId: route.params.id,
     content: content,
-    dateTime: "2024-9-17 8:02",
-    ifLike: false,
-    replyAuthorId: null,
-    replyAuthorName: null,
-    canDelete: true,
+    commentId: commentList.value[outerIndex].id,
   };
-  cur.avatar = store.state.user.userInfo.avatar;
-  cur.author = store.state.user.userInfo.username;
-  console.log(commentList.value[outerIndex]);
-  commentList.value[outerIndex].replyCommentList.push(cur);
-  article.value.commentCount++;
+  publishReplyApi(replyDto)
+    .then((res) => {
+      article.value.commentCount++;
+      getComment();
+    })
+    .catch((err) => {
+      Message.error("评论失败!");
+    });
+  currentReplyIndex.value.innerIndex = null;
+  currentReplyIndex.value.outerIndex = null;
 };
 
 const replyCommentReply = (
@@ -211,53 +228,90 @@ const replyCommentReply = (
   replyAuthorId,
   replyAuthorName
 ) => {
-  currentReply.value = "";
-  var cur = {
-    id: 124,
-    avatar:
-      "https://p1-arco.byteimg.com/tos-cn-i-uwbnlip3yd/3ee5f13fb09879ecb5185e440cef6eb9.png~tplv-uwbnlip3yd-webp.webp",
-    author: "张三",
-    likeCount: 0,
+  var replyDto = {
+    articleId: route.params.id,
     content: content,
-    dateTime: "2024-9-17 8:02",
-    ifLike: false,
-    replyAuthorId: replyAuthorId,
-    replyAuthorName: replyAuthorName,
-    canDelete: true,
+    commentId: commentList.value[outerIndex].id,
+    replyUserId: replyAuthorId,
   };
-  cur.avatar = store.state.user.userInfo.avatar;
-  cur.author = store.state.user.userInfo.username;
-  commentList.value[outerIndex].replyCommentList.push(cur);
-  article.value.commentCount++;
+  publishReplyApi(replyDto)
+    .then((res) => {
+      if (res.data.code === 200) {
+        article.value.commentCount++;
+        getComment();
+      }
+    })
+    .catch((err) => {
+      Message.error("评论失败!");
+    });
+  currentReplyIndex.value.innerIndex = null;
+  currentReplyIndex.value.outerIndex = null;
 };
 
 const publishComment = () => {
-  var cur = {
-    id: 124,
-    avatar: null,
-    author: "张三",
-    likeCount: 0,
+  var articleId = route.params.id;
+  var commentDto = {
+    articleId: articleId,
     content: currentComment.value,
-    dateTime: "2024-9-17 8:02",
-    ifLike: false,
-    canDelete: true,
-    replyCommentList: [],
   };
-  cur.avatar = store.state.user.userInfo.avatar;
-  cur.author = store.state.user.userInfo.username;
-  commentList.value.push(cur);
-  article.value.commentCount++;
+  publishCommentApi(commentDto)
+    .then((res) => {
+      article.value.commentCount++;
+      getComment();
+    })
+    .catch((err) => {
+      Message.error("评论失败!");
+    });
 };
 
+const getComment = () => {
+  getCommentApi(route.params.id).then((res) => {
+    if (res.data.code === 200) {
+      commentList.value = res.data.data;
+    }
+  });
+};
+
+getComment();
+
 const deleteComment = (outerIndex) => {
-  article.value.commentCount -=
-    commentList.value[outerIndex].replyCommentList.length + 1;
-  commentList.value.splice(outerIndex, 1);
+  var deleteCommentDto = {
+    articleId: route.params.id,
+    commentId: commentList.value[outerIndex].id,
+  };
+
+  deleteCommentApi(deleteCommentDto)
+    .then((res) => {
+      if (res.data.code !== 200) {
+        Message.error("删除失败");
+      } else {
+        getComment();
+        article.value.commentCount--;
+      }
+    })
+    .catch((err) => {
+      Message.error("删除失败");
+    });
 };
 
 const deleteCommentReply = (outerIndex, innerIndex) => {
-  commentList.value[outerIndex].replyCommentList.splice(innerIndex, 1);
-  article.value.commentCount--;
+  var deleteReplyDto = {
+    articleId: route.params.id,
+    replyId: commentList.value[outerIndex].replyVoList[innerIndex].id,
+  };
+
+  deleteReplyApi(deleteReplyDto)
+    .then((res) => {
+      if (res.data.code !== 200) {
+        Message.error("删除失败");
+      } else {
+        getComment();
+        article.value.commentCount--;
+      }
+    })
+    .catch((err) => {
+      Message.error("删除失败");
+    });
 };
 
 const deleteCommentModalVisible = ref(false);
@@ -296,7 +350,7 @@ const selectArticleById = () => {
   console.log(route.params.id);
 };
 
-const getArtilceView = () => {
+const getArticleView = () => {
   getArticleById(route.params.id)
     .then((res) => {
       if (res.data.code === 200) {
@@ -308,7 +362,21 @@ const getArtilceView = () => {
     });
 };
 
-getArtilceView();
+getArticleView();
+
+const getShow = (item) => {
+  var show = item.userName;
+  if (
+    item.replyUserName !== undefined &&
+    item.replyUserName !== null &&
+    item.replyUserName !== ""
+  ) {
+    show += " 回复@";
+    show += item.replyUserName;
+  }
+
+  return show;
+};
 
 selectArticleById();
 </script>
@@ -407,14 +475,14 @@ selectArticleById();
       v-for="(item, outerIndex) in commentList"
     >
       <a-comment
-        :author="item.author"
-        :avatar="item.avatar"
+        :author="item.userName"
+        :avatar="item.userAvatar"
         :content="item.content"
         :datetime="item.dateTime"
         align="left"
       >
         <template #actions>
-          <span class="action" key="heart" @click="onLikeChange(item)">
+          <span class="action" key="heart" @click="onLikeCommentChange(item)">
             <span v-if="item.ifLike">
               <IconHeartFill :style="{ color: '#f53f3f' }" />
             </span>
@@ -459,16 +527,16 @@ selectArticleById();
             />
           </template>
         </a-comment>
-        <div v-for="(item, innerIndex) in item.replyCommentList">
+        <div v-for="(item, innerIndex) in item.replyVoList">
           <a-comment
-            :author="getAuthorAndReply(item)"
-            :avatar="item.avatar"
+            :author="getShow(item)"
+            :avatar="item.userAvatar"
             :content="item.content"
             :datetime="item.dateTime"
             align="left"
           >
             <template #actions>
-              <span class="action" key="heart" @click="onLikeChange(item)">
+              <span class="action" key="heart" @click="onLikeReplyChange(item)">
                 <span v-if="item.ifLike">
                   <IconHeartFill :style="{ color: '#f53f3f' }" />
                 </span>
@@ -509,12 +577,7 @@ selectArticleById();
                   key="1"
                   type="primary"
                   @click="
-                    replyCommentReply(
-                      outerIndex,
-                      currentReply,
-                      item.authorId,
-                      item.author
-                    )
+                    replyCommentReply(outerIndex, currentReply, item.userId)
                   "
                 >
                   回复

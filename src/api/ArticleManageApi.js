@@ -15,23 +15,17 @@ export function postArticleManageDraft(articleForm) {
   });
 }
 
-export function publishDraftArticle(articleId) {
+export function publishDraftArticle(id) {
   return request({
-    url: "/article/manage/publishDraft",
+    url: `/article/manage/publishDraft/${id}`,
     method: "put",
-    params: {
-      articleId: articleId,
-    },
   });
 }
 
-export function unpulishArticle(articleId) {
+export function unpulishArticle(id) {
   return request({
-    url: "/article/manage/unpublish",
+    url: `/article/manage/unpublish/${id}`,
     method: "put",
-    params: {
-      articleId: articleId,
-    },
   });
 }
 
@@ -46,11 +40,10 @@ export function getArticleManageList(currentPage, pageSize) {
   });
 }
 
-export function getArticleSubmitVoById(articleId) {
+export function getArticleSubmitVoById(id) {
   return request({
-    url: "/article/manage/submit",
+    url: `/article/manage/submit/${id}`,
     method: "get",
-    params: { articleId: articleId },
   });
 }
 
@@ -70,10 +63,9 @@ export function updatePublishArticle(articleUpdateDto) {
   });
 }
 
-export function deleteArticleApi(articleId) {
+export function deleteArticleApi(id) {
   return request({
-    url: "/article/manage",
+    url: `/article/manage/${id}`,
     method: "delete",
-    params: { articleId: articleId },
   });
 }

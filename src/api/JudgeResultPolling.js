@@ -2,10 +2,7 @@ import request from "@/request";
 
 export function judgeResultPoll(judgeId) {
   return request({
-    url: "/problem/judgeResult",
+    url: `/problem/judgeResult/${judgeId}`,
     method: "get",
-    params: {
-      judgeId: judgeId,
-    },
   });
 }

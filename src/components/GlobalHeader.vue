@@ -416,6 +416,7 @@ import { Message } from "@arco-design/web-vue";
 import { removeToken, setToken } from "@/request/token";
 import { getUserInfo } from "@/api/UserInfoApi";
 import { postUserLogin } from "@/api/UserLoginApi";
+import { userRegisterApi } from "@/api/UserReigsterApi";
 
 const search = (value) => {
   console.log("value", value);
@@ -583,7 +584,7 @@ console.log(checkLogin());
  */
 const handleSubmit = async (loginOrRegister) => {
   errorInformation.value = "";
-  if (loginOrRegister == "登录") {
+  if (loginOrRegister === "登录") {
     const res = await postUserLogin(loginForm.value);
     if (res.data.data == null) {
       errorInformation.value = res.data.errorMessage;
@@ -594,6 +595,19 @@ const handleSubmit = async (loginOrRegister) => {
     Message.success("登录成功");
     handleCancel();
     return;
+  }
+  if (loginOrRegister === "注册") {
+    userRegisterApi(loginForm.value)
+      .then((res) => {
+        if (res.data.code === 200) {
+          Message.error("注册成功");
+        } else {
+          Message.error("注册失败");
+        }
+      })
+      .catch((err) => {
+        Message.error("注册失败");
+      });
   }
 };
 

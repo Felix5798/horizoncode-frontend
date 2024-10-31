@@ -13,11 +13,10 @@ export function articleLoad(articleHomeDto) {
   });
 }
 
-export function getArticleById(articleId) {
+export function getArticleById(id) {
   return request({
-    url: "/article/view/listById",
+    url: `/article/view/listById/${id}`,
     method: "get",
-    params: { id: articleId },
   });
 }
 

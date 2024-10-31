@@ -44,7 +44,7 @@ const submit = () => {
           Message.success("修改成功");
           router.push("/admin/manage/article");
         } else {
-          Message.error(res.data.errorMessage);
+          Message.error("修改失败");
         }
       })
       .catch((err) => {

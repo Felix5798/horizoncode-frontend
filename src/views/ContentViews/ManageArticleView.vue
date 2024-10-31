@@ -86,11 +86,6 @@ const columns = [
     width: 90,
   },
   {
-    title: "阅读量",
-    dataIndex: "readCount",
-    width: 90,
-  },
-  {
     title: "操作",
     slotName: "optional",
     width: 250,
@@ -170,7 +165,7 @@ const deleteArticle = (record) => {
         Message.success("删除成功");
         getArticleList();
       } else {
-        Message.error(res.data.errorMessage);
+        Message.error("删除失败");
       }
     })
     .catch((err) => {

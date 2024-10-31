@@ -8,121 +8,153 @@
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from "vue";
 import VChart from "@visactor/vchart";
+import { getJudgeRecordAnalyse } from "@/api/JudgeRecordApi";
+import { Message } from "@arco-design/web-vue";
 
 const chartContainer = ref(null);
 
 const acceptData = ref({
-  acceptNum: 5,
+  easyAcceptCount: 1,
+  easyTotal: 2,
+  middleAcceptCount: 3,
+  middleTotal: 4,
+  hardAcceptCount: 5,
+  hardTotal: 6,
+  acceptCount: 9,
   total: 12,
-  easyNum: 3,
-  middleNum: 1,
-  hardNum: 1,
-  easyTotal: 3,
-  middleTotal: 6,
-  hardTotal: 3,
 });
 
-const spec = {
-  type: "pie",
-  data: [
-    {
-      id: "id0",
-      values: [
-        {
-          type: "简单",
-          value: acceptData.value.easyNum,
-          text: acceptData.value.easyNum + "/" + acceptData.value.easyTotal,
-        },
-        {
-          type: "中等",
-          value: acceptData.value.middleNum,
-          text: acceptData.value.middleNum + "/" + acceptData.value.middleTotal,
-        },
-        {
-          type: "困难",
-          value: acceptData.value.hardNum,
-          text: acceptData.value.hardNum + "/" + acceptData.value.hardTotal,
-        },
-      ],
-    },
-  ],
-  outerRadius: 0.8,
-  innerRadius: 0.5,
-  padAngle: 0.6,
-  valueField: "value",
-  categoryField: "type",
-  color: ["#24b348", "orange", "red"],
-  pie: {
-    style: {
-      cornerRadius: 10,
-    },
-    state: {
-      hover: {
-        outerRadius: 0.85,
-        stroke: "#000",
-        lineWidth: 1,
-      },
-      selected: {
-        outerRadius: 0.85,
-        stroke: "#000",
-        lineWidth: 1,
-      },
-    },
-  },
-  label: {
-    visible: true,
-  },
-  tooltip: {
-    mark: {
-      content: [
-        {
-          key: (datum) => datum["type"],
-          value: (datum) => datum["text"],
-        },
-      ],
-    },
-  },
-  indicator: {
-    visible: true,
-    trigger: "select",
-    title: {
-      visible: true,
-      style: {
-        fontSize: 18,
-        text: (data) => {
-          if (data) {
-            const value = data["type"];
-            return value ? value : null;
-          }
-          return "通过";
-        },
-      },
-    },
-    content: [
-      {
-        visible: true,
-        style: {
-          fontSize: 18,
-          text: (data) => {
-            if (data) {
-              const value = data["value"];
-              return value ? `${value}%` : null;
-            }
-            return acceptData.value.acceptNum + "/" + acceptData.value.total;
+const getData = async () => {
+  await getJudgeRecordAnalyse()
+    .then((res) => {
+      if (res.data.code === 200) {
+        acceptData.value = res.data.data;
+
+        var spec = {
+          type: "pie",
+          data: [
+            {
+              id: "id0",
+              values: [
+                {
+                  type: "简单",
+                  value: acceptData.value.easyAcceptCount,
+                  text:
+                    acceptData.value.easyAcceptCount +
+                    "/" +
+                    acceptData.value.easyTotal,
+                },
+                {
+                  type: "中等",
+                  value: acceptData.value.middleAcceptCount,
+                  text:
+                    acceptData.value.middleAcceptCount +
+                    "/" +
+                    acceptData.value.middleTotal,
+                },
+                {
+                  type: "困难",
+                  value: acceptData.value.hardAcceptCount,
+                  text:
+                    acceptData.value.hardAcceptCount +
+                    "/" +
+                    acceptData.value.hardTotal,
+                },
+              ],
+            },
+          ],
+          outerRadius: 0.8,
+          innerRadius: 0.5,
+          padAngle: 0.6,
+          valueField: "value",
+          categoryField: "type",
+          color: ["#24b348", "orange", "red"],
+          pie: {
+            style: {
+              cornerRadius: 10,
+            },
+            state: {
+              hover: {
+                outerRadius: 0.85,
+                stroke: "#000",
+                lineWidth: 1,
+              },
+              selected: {
+                outerRadius: 0.85,
+                stroke: "#000",
+                lineWidth: 1,
+              },
+            },
           },
-        },
-      },
-    ],
-  },
+          label: {
+            visible: true,
+          },
+          tooltip: {
+            mark: {
+              content: [
+                {
+                  key: (datum) => datum["type"],
+                  value: (datum) => datum["text"],
+                },
+              ],
+            },
+          },
+          indicator: {
+            visible: true,
+            trigger: "select",
+            title: {
+              visible: true,
+              style: {
+                fontSize: 18,
+                text: (data) => {
+                  if (data) {
+                    const value = data["type"];
+                    return value ? value : null;
+                  }
+                  return "通过";
+                },
+              },
+            },
+            content: [
+              {
+                visible: true,
+                style: {
+                  fontSize: 18,
+                  text: (data) => {
+                    if (data) {
+                      const value = data["value"];
+                      return value ? `${value}%` : null;
+                    }
+                    return (
+                      acceptData.value.acceptCount +
+                      "/" +
+                      acceptData.value.total
+                    );
+                  },
+                },
+              },
+            ],
+          },
+        };
+        if (chartContainer.value) {
+          vchart = new VChart(spec, { dom: chartContainer.value });
+          vchart.renderSync();
+        }
+      } else {
+        Message.error("获取做题分析结果失败");
+      }
+    })
+    .catch((err) => {
+      Message.error("获取做题分析结果失败");
+    });
+  console.log(acceptData.value);
+  console.log(acceptData.value.easyAcceptCount);
 };
 
 let vchart = null;
 
 onMounted(() => {
-  if (chartContainer.value) {
-    vchart = new VChart(spec, { dom: chartContainer.value });
-    vchart.renderSync();
-  }
+  getData();
 });
 
 onBeforeUnmount(() => {

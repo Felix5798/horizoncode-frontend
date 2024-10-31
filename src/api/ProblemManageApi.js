@@ -19,23 +19,17 @@ export function getProblemManageList(problemDto) {
   });
 }
 
-export function deleteProblemApi(problemId) {
+export function deleteProblemApi(id) {
   return request({
-    url: "/problem/manage",
+    url: `/problem/manage/${id}`,
     method: "delete",
-    params: {
-      problemId: problemId,
-    },
   });
 }
 
-export function getProblemManageVo(problemId) {
+export function getProblemManageVo(id) {
   return request({
-    url: "/problem/manage",
+    url: `/problem/manage/${id}`,
     method: "get",
-    params: {
-      problemId: problemId,
-    },
   });
 }
 

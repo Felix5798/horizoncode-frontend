@@ -26,7 +26,7 @@ const updateAvatar = () => {
       if (res.data.code === 200) {
         Message.success("头像修改成功");
       } else {
-        Message.error(res.data.errorMessage);
+        Message.error("头像修改失败");
       }
     })
     .catch((err) => {

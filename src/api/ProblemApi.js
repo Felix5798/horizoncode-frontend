@@ -15,10 +15,9 @@ export function listRequiredProblem(selectProblemDto) {
   });
 }
 
-export function getProblemById(problemId) {
+export function getProblemById(id) {
   return request({
-    url: "/problem/listById",
+    url: `/problem/listById/${id}`,
     method: "get",
-    params: { id: problemId },
   });
 }

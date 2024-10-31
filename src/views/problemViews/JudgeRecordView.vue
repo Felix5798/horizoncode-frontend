@@ -6,6 +6,7 @@ import router from "@/router";
 import { judgeResultPoll } from "@/api/JudgeResultPolling";
 import { useRoute } from "vue-router";
 import { Message } from "@arco-design/web-vue";
+import { getJudgeRecordVo } from "@/api/JudgeRecordApi";
 const route = useRoute();
 
 const record = ref([]);
@@ -58,7 +59,7 @@ function caseText(caseResult) {
 if (window.history.state.type === "realtime") {
   pollJudgeResult(route.params.id);
 
-  function pollJudgeResult(judgeId, attempt = 0, maxAttempts = 20) {
+  function pollJudgeResult(judgeId, attempt = 0, maxAttempts = 30) {
     if (attempt >= maxAttempts) {
       Message.error(
         "服务器繁忙或本题判题耗时长,暂时不能显示判题结果,请去判题结果查看"
@@ -85,7 +86,24 @@ if (window.history.state.type === "realtime") {
     });
   }
 } else {
-  Message.error("从数据库中查找");
+  getJudgeRecordVo(route.params.id)
+    .then((res) => {
+      if (res.data.code !== 200) {
+        Message.error("查询判题结果失败");
+      } else {
+        sourceCode.value.code = res.data.data.code;
+        if (res.data.data.compileSuccess) {
+          compileSuccess.value = true;
+          record.value = res.data.data.judgeCaseResults;
+        } else {
+          compileSuccess.value = false;
+          compileFailedMessage.value = res.data.data.message;
+        }
+      }
+    })
+    .catch((err) => {
+      Message.error("查询判题结果失败");
+    });
 }
 // 清除 state，防止刷新后仍然保留该标记
 window.history.replaceState(null, "", window.location.href);
