@@ -99,20 +99,20 @@
     <div>
       <div class="hot-search-body">
         <div class="hot-search-title">全站热搜</div>
-        <div class="hot-search-item" v-for="item in hotSearchList">
+        <div class="hot-search-item" v-for="(item, index) in hotSearchList">
           <div
             class="hot-search-index"
-            :style="{ color: getHotSearchIndexColor(item) }"
+            :style="{ color: getHotSearchIndexColor(index + 1) }"
           >
-            {{ item.index }}
+            {{ index + 1 }}
           </div>
-          <div class="hot-search-content">{{ item.content }}</div>
+          <div class="hot-search-content">{{ item.articleTitle }}</div>
           <div class="hot-search-popularity">
             {{ item.popularity }}
             <fire
               theme="filled"
               size="12"
-              :fill="getHotSearchPopularityColor(item)"
+              :fill="getHotSearchPopularityColor(index + 1)"
             />
           </div>
         </div>
@@ -127,7 +127,12 @@ import { Like } from "@icon-park/vue-next";
 import { Star } from "@icon-park/vue-next";
 import { Comment } from "@icon-park/vue-next";
 import { Fire } from "@icon-park/vue-next";
-import { articleLoad, articleLoadMore, getAllChannels } from "@/api/ArticleApi";
+import {
+  articleLoad,
+  articleLoadMore,
+  getAllChannels,
+  getHotSearchApi,
+} from "@/api/ArticleApi";
 import { Message } from "@arco-design/web-vue";
 import {
   collectArticle,
@@ -199,23 +204,23 @@ const collectOperation = (id) => {
   }
 };
 
-const getHotSearchIndexColor = (item) => {
-  if (item.index === 1) {
+const getHotSearchIndexColor = (index) => {
+  if (index === 1) {
     return "red";
-  } else if (item.index === 2) {
+  } else if (index === 2) {
     return "#ff8000";
-  } else if (item.index === 3) {
+  } else if (index === 3) {
     return "#ffae00";
   } else {
     return "#9f9f9f";
   }
 };
-const getHotSearchPopularityColor = (item) => {
-  if (item.index === 1) {
+const getHotSearchPopularityColor = (index) => {
+  if (index === 1) {
     return "red";
-  } else if (item.index === 2) {
+  } else if (index === 2) {
     return "#ff8000";
-  } else if (item.index === 3) {
+  } else if (index === 3) {
     return "#ffae00";
   } else {
     return "#9f9f9f";
@@ -361,6 +366,16 @@ const getArticleLoadMore = () => {
     });
 };
 
+const getHotSearch = () => {
+  getHotSearchApi()
+    .then((res) => {
+      if (res.data.code === 200) {
+        hotSearchList.value = res.data.data;
+      }
+    })
+    .catch((err) => {});
+};
+getHotSearch();
 // 添加滚动事件监听器
 onMounted(() => {
   console.log("初始化");

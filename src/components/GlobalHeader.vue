@@ -600,7 +600,7 @@ const handleSubmit = async (loginOrRegister) => {
     userRegisterApi(loginForm.value)
       .then((res) => {
         if (res.data.code === 200) {
-          Message.error("注册成功");
+          Message.success("注册成功");
         } else {
           Message.error("注册失败");
         }

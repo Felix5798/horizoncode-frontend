@@ -27,3 +27,10 @@ export function articleLoadMore(articleHomeDto) {
     data: articleHomeDto,
   });
 }
+
+export function getHotSearchApi() {
+  return request({
+    url: `/article/hotsearch`,
+    method: "get",
+  });
+}
